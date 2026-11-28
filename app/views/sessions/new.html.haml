@@ -1,15 +1,31 @@
-%section.card.mx-auto.max-w-sm
-  %h1= t(".title")
-  = form_with url: session_path do |f|
-    = f.label :login, t(".login"), class: "field"
-    = f.text_field :login, value: params[:login], required: true, autofocus: true, autocomplete: "username",
-      autocapitalize: "none", class: "input"
+- content_for :body_class, "login-page"
+.login-scene{"aria-hidden": "true"}
+  .login-stars
+  %svg.login-ridge.ridge-1{viewBox: "0 0 400 100", preserveAspectRatio: "none"}
+    %path{d: "M0 100V55L60 25 110 55 180 10 250 60 320 20 400 55V100Z", fill: "currentColor"}
+  %svg.login-ridge.ridge-2{viewBox: "0 0 400 100", preserveAspectRatio: "none"}
+    %path{d: "M0 100V50L80 15 140 55 220 20 300 60 360 30 400 50V100Z", fill: "currentColor"}
+  %svg.login-ridge.ridge-3{viewBox: "0 0 400 100", preserveAspectRatio: "none"}
+    %path{d: "M0 100V60L50 30 100 65 170 25 240 70 330 35 400 70V100Z", fill: "currentColor"}
 
-    = f.label :password, t(".password"), class: "field mt-4"
-    = f.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input"
-
-    %label.my-4.flex.items-center.gap-2
+%section.login-card
+  .login-head
+    = image_tag "cairn.svg", alt: "", size: "44x44"
+    %div
+      %h1= t("app.name")
+      %p= t(".title")
+  = form_with url: session_path, data: { controller: "password-toggle" } do |f|
+    .login-field
+      = f.label :login, t(".login")
+      = f.text_field :login, value: params[:login], required: true, autofocus: true, autocomplete: "username",
+        autocapitalize: "none", class: "input"
+    .login-field
+      = f.label :password, t(".password")
+      = f.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input",
+        data: { password_toggle_target: "input" }
+      %button.login-eye{type: "button", data: { action: "password-toggle#toggle", password_toggle_target: "button",
+        show_label: t(".show"), hide_label: t(".hide") }}= t(".show")
+    %label.login-remember
       = check_box_tag :remember_me, "1"
       = t(".remember_me")
-
     = f.submit t(".submit"), class: "btn btn-block"

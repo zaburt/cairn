@@ -40,6 +40,8 @@ en:
       password: Password
       remember_me: Remember me
       submit: Sign in
+      show: Show
+      hide: Hide
   passwords:
     edit:
       title: Change password
