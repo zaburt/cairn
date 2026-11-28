@@ -7,6 +7,6 @@
         %li.py-1.flex.items-center.gap-2
           = avatar_for(user, :sm)
           %span= user.name
-          %span.text-muted.text-sm= user.username
+          %span.text-muted.text-sm= user.login
           = button_to t("participations.add"), event_participations_path(@event), params: { user_id: user.id }, class: "btn btn-secondary",
             form: { data: { turbo_frame: "_top" } }

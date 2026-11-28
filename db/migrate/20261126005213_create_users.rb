@@ -1,7 +1,7 @@
 class CreateUsers < ActiveRecord::Migration[8.1]
   def change
     create_table :users do |t|
-      t.string :username, null: false
+      t.string :login, null: false
       t.string :email
       t.string :password_digest, null: false
       t.string :name, null: false
@@ -21,7 +21,7 @@ class CreateUsers < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
-    add_index :users, 'lower(username)', unique: true, name: 'index_users_on_lower_username'
+    add_index :users, 'lower(login)', unique: true, name: 'index_users_on_lower_login'
     add_index :users, 'lower(email)', unique: true, where: 'email IS NOT NULL', name: 'index_users_on_lower_email'
     add_index :users, :id_number, unique: true, where: 'id_number IS NOT NULL'
   end

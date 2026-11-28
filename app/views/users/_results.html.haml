@@ -5,14 +5,14 @@
   %thead
     %tr
       %th= sort_link "name", User.human_attribute_name(:name)
-      %th= sort_link "username", User.human_attribute_name(:username)
+      %th= sort_link "login", User.human_attribute_name(:login)
       %th= sort_link "role", User.human_attribute_name(:role)
       %th= sort_link "active", t("users.index.status")
   %tbody
     - @users.each do |user|
       %tr
         %td= link_to user.name, user, data: { turbo_frame: "_top" }
-        %td= user.username
+        %td= user.login
         %td= t("roles.#{user.role}")
         %td
           %span.chip{class: user.active? ? "chip-attended" : "chip-draft"}= user.active? ? t("users.index.active") : t("users.index.inactive")

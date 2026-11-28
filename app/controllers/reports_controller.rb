@@ -14,7 +14,7 @@ class ReportsController < ApplicationController
       format.html
       format.csv do
         rows = @rows.map do |u|
-          [ u.name, u.username, u.attended_count, u.no_show_count, u.cancelled_count, u.registered_count,
+          [ u.name, u.login, u.attended_count, u.no_show_count, u.cancelled_count, u.registered_count,
             u.attendance_rate && (u.attendance_rate * 100).round, u.last_event_name, fmt_time(u.last_attended_at) ]
         end
         send_csv 'members', t('reports.members.csv_headers').split('|'), rows

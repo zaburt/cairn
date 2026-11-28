@@ -16,13 +16,13 @@ class User < ApplicationRecord
   has_many :event_participations, dependent: :restrict_with_exception
   has_many :events, through: :event_participations
 
-  normalizes :username, with: ->(v) { v.strip }
+  normalizes :login, with: ->(v) { v.strip }
   normalizes :email, with: ->(v) { v.strip.downcase.presence }
   normalizes :phone, :license_number, :membership_number, with: ->(v) { v.strip.presence }
   normalizes :id_number, with: ->(v) { v.gsub(/\s/, '').presence }
 
-  validates :username, presence: true, uniqueness: { case_sensitive: false },
-                       format: { without: /[@\s]/ }
+  validates :login, presence: true, uniqueness: { case_sensitive: false },
+                    format: { without: /[@\s]/ }
   validates :email, uniqueness: { case_sensitive: false }, allow_nil: true,
                     format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true
@@ -40,7 +40,7 @@ class User < ApplicationRecord
   scope :search, lambda { |q|
     if q.present?
       term = "%#{sanitize_sql_like(q.strip)}%"
-      where('unaccent(name) ILIKE unaccent(:t) OR username ILIKE :t OR email ILIKE :t ' \
+      where('unaccent(name) ILIKE unaccent(:t) OR login ILIKE :t OR email ILIKE :t ' \
             'OR membership_number ILIKE :t', t: term)
     end
   }
@@ -54,7 +54,7 @@ class User < ApplicationRecord
   def self.find_by_login(login)
     login = login.to_s.strip.downcase
     return if login.blank?
-    where('lower(username) = :l OR lower(email) = :l', l: login).first
+    where('lower(login) = :l OR lower(email) = :l', l: login).first
   end
 
   # Returns the user only for an active account with a matching password.
@@ -103,7 +103,7 @@ class User < ApplicationRecord
   end
 
   def initials
-    name.to_s.split.first(2).map { |w| w[0].upcase }.join.presence || username.to_s[0].to_s.upcase
+    name.to_s.split.first(2).map { |w| w[0].upcase }.join.presence || login.to_s[0].to_s.upcase
   end
 
   def deactivate!

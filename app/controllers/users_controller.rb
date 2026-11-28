@@ -4,7 +4,7 @@ class UsersController < ApplicationController
   load_and_authorize_resource except: %i[ create ]
   before_action :set_new_user_for_create, only: :create
 
-  SORTS = { 'name' => 'users.name', 'username' => 'users.username', 'role' => 'users.role', 'active' => 'users.active' }.freeze
+  SORTS = { 'name' => 'users.name', 'login' => 'users.login', 'role' => 'users.role', 'active' => 'users.active' }.freeze
 
   def index
     authorize! :list, User
@@ -86,7 +86,7 @@ class UsersController < ApplicationController
     def user_params
       allowed = [ :name, :phone, :locale, :date_format, :time_format, :theme, :avatar ]
       if can?(:manage, :all) || current_user.manager?
-        allowed += %i[ username email license_number membership_number ]
+        allowed += %i[ login email license_number membership_number ]
         allowed << :id_number unless @user == current_user
       end
       allowed << :role if current_user.staff?

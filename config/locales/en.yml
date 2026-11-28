@@ -119,7 +119,7 @@ en:
       event_type:
         name: Name
       user:
-        username: Username
+        login: Username
         email: Email
         name: Name
         phone: Phone

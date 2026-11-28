@@ -1,7 +1,7 @@
 require 'test_helper'
 
 class ReportTest < ActiveSupport::TestCase
-  def stats = Report.new.member_stats.index_by(&:username)
+  def stats = Report.new.member_stats.index_by(&:login)
 
   test 'member stats count each status and only attended counts as attended' do
     assert_equal 1, stats['other'].attended_count

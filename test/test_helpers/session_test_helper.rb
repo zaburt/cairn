@@ -1,6 +1,6 @@
 module SessionTestHelper
   def sign_in_as(user, password: 'password')
-    post session_path, params: { login: user.username, password: password }
+    post session_path, params: { login: user.login, password: password }
   end
 
   def sign_out

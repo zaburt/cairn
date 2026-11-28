@@ -129,7 +129,7 @@ tr:
       event_type:
         name: Ad
       user:
-        username: Kullanıcı adı
+        login: Kullanıcı adı
         email: E-posta
         name: Ad soyad
         phone: Telefon

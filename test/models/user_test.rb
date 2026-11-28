@@ -2,17 +2,17 @@ require 'test_helper'
 
 class UserTest < ActiveSupport::TestCase
   def build(attrs = {})
-    User.new({ username: 'new.user', name: 'New User', password: 'password1' }.merge(attrs))
+    User.new({ login: 'new.user', name: 'New User', password: 'password1' }.merge(attrs))
   end
 
   test 'valid with minimal attributes' do
     assert build.valid?
   end
 
-  test 'username cannot contain @ or spaces and is unique ignoring case' do
-    assert_not build(username: 'a@b').valid?
-    assert_not build(username: 'a b').valid?
-    assert_not build(username: 'MEMBER').valid?
+  test 'login cannot contain @ or spaces and is unique ignoring case' do
+    assert_not build(login: 'a@b').valid?
+    assert_not build(login: 'a b').valid?
+    assert_not build(login: 'MEMBER').valid?
   end
 
   test 'email is optional, normalized and unique' do
@@ -45,7 +45,7 @@ class UserTest < ActiveSupport::TestCase
     assert_not build(id_number: '10000000146').valid?
   end
 
-  test 'authenticate_login by username or email, active only' do
+  test 'authenticate_login by login or email, active only' do
     assert_equal users(:member), User.authenticate_login('member', 'password')
     assert_equal users(:member), User.authenticate_login('member@example.com', 'password')
     assert_nil User.authenticate_login('member', 'wrong')

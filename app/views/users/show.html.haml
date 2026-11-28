@@ -10,7 +10,7 @@
 
   - if private_ok
     %dl.mt-4.grid.grid-labels.gap-x-4.gap-y-1
-      - %i[ username email phone id_number license_number membership_number ].each do |attr|
+      - %i[ login email phone id_number license_number membership_number ].each do |attr|
         - if @user[attr].present?
           %dt.font-semibold= User.human_attribute_name(attr)
           %dd= @user[attr]

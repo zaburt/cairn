@@ -54,9 +54,9 @@ people = [
   [ 'selin.sahin', 'Selin Şahin', 'member' ], [ 'emre.aydin', 'Emre Aydın', 'member' ],
   [ 'deniz.koc', 'Deniz Koç', 'manager' ], [ 'gizem.polat', 'Gizem Polat', 'guest' ],
   [ 'tolga.erdem', 'Tolga Erdem', 'guest' ]
-].each_with_index.map do |(username, name, role), i|
-  User.find_by_login(username) || User.create!(
-    username: username, name: name, role: role, locale: 'tr', password: 'password',
+].each_with_index.map do |(login, name, role), i|
+  User.find_by_login(login) || User.create!(
+    login: login, name: name, role: role, locale: 'tr', password: 'password',
     phone: "55#{format('%08d', 10_000_000 + (i * 1_234_567))}", id_number: fake_tckn(i + 1),
     membership_number: "M#{format('%04d', i + 1)}"
   )

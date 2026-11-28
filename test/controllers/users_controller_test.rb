@@ -25,7 +25,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'page size is limited to the offered choices' do
-    55.times { |i| User.create!(username: "bulk#{i}", name: "Bulk #{i}", password: 'password1') }
+    55.times { |i| User.create!(login: "bulk#{i}", name: "Bulk #{i}", password: 'password1') }
     sign_in_as users(:root)
     get users_path, params: { limit: 100_000 }
     assert_select 'tbody tr', 50
@@ -34,7 +34,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'chosen page size is remembered for later visits' do
-    55.times { |i| User.create!(username: "keep#{i}", name: "Keep #{i}", password: 'password1') }
+    55.times { |i| User.create!(login: "keep#{i}", name: "Keep #{i}", password: 'password1') }
     sign_in_as users(:root)
     get users_path, params: { limit: 25 }
     get users_path
@@ -63,7 +63,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'list is paged at 50' do
-    55.times { |i| User.create!(username: "bulk#{i}", name: "Bulk #{i}", password: 'password1') }
+    55.times { |i| User.create!(login: "bulk#{i}", name: "Bulk #{i}", password: 'password1') }
     sign_in_as users(:root)
     get users_path
     assert_select 'tbody tr', 50
@@ -99,9 +99,9 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   test 'manager invites a member with a temporary password' do
     sign_in_as users(:manager)
     assert_difference 'User.count', 1 do
-      post users_path, params: { user: { username: 'fresh', name: 'Fresh One', role: 'member', locale: 'tr' } }
+      post users_path, params: { user: { login: 'fresh', name: 'Fresh One', role: 'member', locale: 'tr' } }
     end
-    user = User.find_by!(username: 'fresh')
+    user = User.find_by!(login: 'fresh')
     assert user.must_change_password?
     assert_redirected_to user_path(user)
     assert_match(/\A.*: \w{10}\z/, flash[:notice])
@@ -110,7 +110,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   test 'manager cannot invite a root user' do
     sign_in_as users(:manager)
     assert_no_difference 'User.count' do
-      post users_path, params: { user: { username: 'boss', name: 'Boss', role: 'root' } }
+      post users_path, params: { user: { login: 'boss', name: 'Boss', role: 'root' } }
     end
     assert_redirected_to root_url
   end
@@ -118,9 +118,9 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   test 'manager invites another manager' do
     sign_in_as users(:manager)
     assert_difference 'User.count', 1 do
-      post users_path, params: { user: { username: 'mgr2', name: 'Second Manager', role: 'manager' } }
+      post users_path, params: { user: { login: 'mgr2', name: 'Second Manager', role: 'manager' } }
     end
-    assert_equal 'manager', User.find_by!(username: 'mgr2').role
+    assert_equal 'manager', User.find_by!(login: 'mgr2').role
   end
 
   test "manager changes a member's role but cannot make root" do
@@ -138,13 +138,13 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_not_equal 'Hacked', users(:root).reload.name
   end
 
-  test 'member updates own profile but not role or username' do
+  test 'member updates own profile but not role or login' do
     sign_in_as users(:member)
-    patch user_path(users(:member)), params: { user: { phone: '5559998877', role: 'root', username: 'hacker' } }
+    patch user_path(users(:member)), params: { user: { phone: '5559998877', role: 'root', login: 'hacker' } }
     user = users(:member).reload
     assert_equal '5559998877', user.phone
     assert_equal 'member', user.role
-    assert_equal 'member', user.username
+    assert_equal 'member', user.login
   end
 
   test 'nobody changes their own TCKN' do
