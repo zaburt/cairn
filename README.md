@@ -41,7 +41,8 @@ bin/rails db:seed:sample        # fake events, labels, members and participation
 
 Each file in `db/seeds/` also gets a `db:seed:<name>` task. Seeds are idempotent.
 
-Avatars need ImageMagick (`magick`/`convert`) for resizing.
+Avatars are resized with libvips when it is installed (the Docker image uses it), otherwise ImageMagick (`magick`/`convert`).
+Force one with `CAIRN_IMAGE_PROCESSOR=vips` or `mini_magick`.
 
 ## Tests
 

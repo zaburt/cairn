@@ -31,6 +31,7 @@ gem 'tzinfo-data', platforms: %i[ windows jruby ]
 gem 'csv'
 gem 'image_processing', '~> 1.2'
 gem 'mini_magick'
+gem 'ruby-vips', require: false
 
 # Authorization, and pagination
 gem 'cancancan'

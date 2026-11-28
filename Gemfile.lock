@@ -390,6 +390,7 @@ DEPENDENCIES
   puma_worker_killer
   rails (~> 8.1.4, >= 8.1.4.1)
   rubocop
+  ruby-vips
   stackprof
   stimulus-rails
   turbo-rails

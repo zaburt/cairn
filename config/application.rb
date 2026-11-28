@@ -16,7 +16,19 @@ module Cairn
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
-    config.active_storage.variant_processor = :mini_magick
+    # libvips (used in the Docker image) when it can be loaded, otherwise ImageMagick.
+    # Force one with CAIRN_IMAGE_PROCESSOR=vips or mini_magick.
+    config.active_storage.variant_processor =
+      if ENV['CAIRN_IMAGE_PROCESSOR'].present?
+        ENV['CAIRN_IMAGE_PROCESSOR'].to_sym
+      else
+        begin
+          require 'vips'
+          :vips
+        rescue LoadError
+          :mini_magick
+        end
+      end
     config.time_zone = 'Europe/Istanbul'
     config.i18n.available_locales = %i[en tr]
     config.i18n.default_locale = :en

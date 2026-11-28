@@ -2,7 +2,7 @@
 
 ARG RUBY_VERSION=4.0.10
 
-FROM ruby:${RUBY_VERSION}-slim AS base
+FROM ruby:${RUBY_VERSION}-alpine AS base
 
 ENV LANG=C.UTF-8 \
     RAILS_ENV=production \
@@ -10,26 +10,27 @@ ENV LANG=C.UTF-8 \
     BUNDLE_PATH=/usr/local/bundle \
     BUNDLE_WITHOUT=development:test
 
-# libpq5: pg gem, imagemagick: avatar variants, shared-mime-info: Marcel content types
-RUN apt-get update -qq && apt-get install -y --no-install-recommends \
-      libpq5 \
-      imagemagick \
+# postgresql18-client: libpq for the pg gem and psql, vips: avatar variants,
+# file and shared-mime-info: Active Storage content types, bash: bin/docker-entrypoint
+RUN apk upgrade --no-cache && apk add --no-cache \
+      postgresql18-client \
+      vips \
+      file \
       shared-mime-info \
-      libjemalloc2 \
-      curl \
-    && rm -rf /var/lib/apt/lists/*
+      jemalloc \
+      tzdata \
+      bash \
+      vim
 
 WORKDIR /app
 
 FROM base AS build
 
-RUN apt-get update -qq && apt-get install -y --no-install-recommends \
-      build-essential \
+RUN apk add --no-cache \
+      build-base \
       git \
-      pkg-config \
-      libpq-dev \
-      libyaml-dev \
-    && rm -rf /var/lib/apt/lists/*
+      yaml-dev \
+      postgresql18-dev
 
 COPY Gemfile Gemfile.lock ./
 RUN bundle install --jobs "$(nproc)" && \
@@ -49,8 +50,8 @@ RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
 FROM base AS final
 
-RUN groupadd --system --gid 1000 rails && \
-    useradd --system --uid 1000 --gid rails --create-home rails
+RUN addgroup -S -g 1000 rails && \
+    adduser -S -u 1000 -G rails -h /home/rails rails
 
 COPY --from=build /usr/local/bundle /usr/local/bundle
 COPY --from=build --chown=rails:rails /app /app
@@ -60,6 +61,9 @@ RUN mkdir -p log tmp storage && chown -R rails:rails log tmp storage
 USER rails
 
 EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/up || exit 1
 
 ENTRYPOINT ["bin/docker-entrypoint"]
 
