@@ -1,0 +1,16 @@
+#!/bin/bash -e
+
+# Enable jemalloc for reduced memory usage and latency, if it's available
+if [ -z "${LD_PRELOAD+x}" ]; then
+  LD_PRELOAD="$(find /usr/lib -name libjemalloc.so.2 -print -quit 2>/dev/null || true)"
+  export LD_PRELOAD
+fi
+
+# Create and migrate the database before starting the server. Seeds are not run
+# (the users seed refuses production); create the first admin with
+# `docker compose run --rm app bin/rails cairn:create_root USERNAME=... NAME=... PASSWORD=...`
+if [ "${2}" == "server" ]; then
+  ./bin/rails db:create db:migrate
+fi
+
+exec "${@}"

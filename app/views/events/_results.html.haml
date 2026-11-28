@@ -1,0 +1,18 @@
+.mb-4.flex.gap-2
+  = link_to t(".upcoming"), events_path(request.query_parameters.except("tab", "page")), class: "btn #{"btn-secondary" unless @tab == "upcoming"}", data: { turbo_frame: "_top" }
+  = link_to t(".past"), events_path(request.query_parameters.except("page").merge(tab: "past")), class: "btn #{"btn-secondary" unless @tab == "past"}", data: { turbo_frame: "_top" }
+
+= filter_chips q: [ :q, params[:q] ],
+  event_type_id: [ :event_type_id, @event_types.select { |et| Array(params[:event_type_id]).include?(et.id.to_s) }.map(&:name).presence&.join(", ") ],
+  status: [ :status, (Array(params[:status]) & Event::STATUSES).map { |s| t("events.statuses.#{s}") }.presence&.join(", ") ],
+  label_ids: [ :label_ids, @labels.select { |l| Array(params[:label_ids]).include?(l.id.to_s) }.map(&:name).presence&.join(", ") ]
+
+- if @events.empty?
+  %p.text-muted= t("events.index.empty")
+
+.grid.gap-3
+  - @events.each do |event|
+    = render "event", event: event
+
+.mt-4
+  = @pagy.series_nav.html_safe if @pagy.last > 1

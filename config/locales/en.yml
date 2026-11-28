@@ -1,0 +1,250 @@
+en:
+  app:
+    name: Cairn
+    tagline: Every hike leaves a stone.
+  common:
+    per_page: Rows per page
+    clear_filters: Clear filters
+    save: Save
+    delete: Delete
+    back: Back
+    confirm: Are you sure?
+    cancel: Cancel
+    edit: Edit
+  nav:
+    reports: Reports
+    my_events: My events
+    events: Events
+    event_types: Event types
+    labels: Labels
+    users: Members
+    menu: Menu
+    more: More
+    sign_out: Sign out
+  roles:
+    root: Root
+    manager: Manager
+    member: Member
+    guest: Guest
+  auth:
+    invalid_login: Wrong username or password.
+    not_authorized: You are not allowed to do that.
+    must_change_password: Please choose a new password to continue.
+    wrong_current_password: Your current password is wrong.
+    password_must_differ: The new password must differ from the current one.
+    password_changed: Password changed.
+  sessions:
+    new:
+      title: Sign in
+      login: Username or email
+      password: Password
+      remember_me: Remember me
+      submit: Sign in
+  passwords:
+    edit:
+      title: Change password
+      current_password: Current password
+      new_password: New password
+      confirm_password: Repeat new password
+      hint: At least %{count} characters.
+      submit: Change password
+  users:
+    date_formats:
+      dmy: Day/Month/Year (31/12/2026)
+      mdy: Month/Day/Year (12/31/2026)
+      ymd: Year-Month-Day (2026-12-31)
+    themes:
+      auto: Automatic (follow device)
+      light: Light
+      dark: Dark
+    time_formats:
+      24h: 24-hour (14:30)
+      12h: 12-hour (02:30 PM)
+    created: "User created. Temporary password (shown once): %{password}"
+    updated: User updated.
+    avatar_hint: "Photo: JPEG, PNG or WebP, up to 5 MB."
+    remove_avatar: Remove current photo
+    password_reset: "Password reset. Temporary password (shown once): %{password}"
+    deactivated: User deactivated.
+    activated: User activated.
+    cannot_deactivate_self: You cannot deactivate yourself.
+    index:
+      title: Members
+      invite: Invite user
+      search: Search name, username, email
+      roles: Roles
+      any_status: Any status
+      active: Active
+      inactive: Inactive
+      status: Status
+    new:
+      title: Invite user
+    edit:
+      title: Edit user
+    show:
+      change_password: Change password
+      reset_password: Reset password
+      confirm_reset: Reset the password? The user will be signed out.
+      deactivate: Deactivate
+      confirm_deactivate: Deactivate this user? They will be signed out.
+      activate: Activate
+      events: Events
+      no_events: No events yet.
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            avatar:
+              invalid: must be a JPEG, PNG or WebP image
+              too_big: must be 5 MB or smaller
+    attributes:
+      event:
+        name: Name
+        starts_at: Starts
+        ends_at: Ends
+        event_type_id: Type
+        event_type: Type
+        status: Status
+        registration_deadline: Registration deadline
+        self_registration: Members can register themselves
+        announcement: Announcement
+        labels: Labels
+        financial_status: Financial status
+        financial_details: Financial details
+      label:
+        name: Name
+        color: Text color
+        background_color: Background color
+      event_type:
+        name: Name
+      user:
+        username: Username
+        email: Email
+        name: Name
+        phone: Phone
+        id_number: ID number (TCKN)
+        license_number: License number
+        membership_number: Membership number
+        avatar: Avatar
+        role: Role
+        locale: Language
+        date_format: Date format
+        time_format: Time format
+        theme: Theme
+  events:
+    created: Event created.
+    updated: Event updated.
+    destroyed: Event deleted.
+    statuses:
+      draft: Draft
+      published: Published
+      cancelled: Cancelled
+    index:
+      title: Events
+      new: New event
+      upcoming: Upcoming
+      past: Past events
+      search: Search events
+      types: Types
+      labels: Labels
+      status: Status
+      match_any: Any label
+      match_all: All labels
+      empty: No events.
+    new:
+      title: New event
+    edit:
+      title: Edit event
+  event_types:
+    created: Event type created.
+    updated: Event type updated.
+    destroyed: Event type deleted.
+    in_use: This event type is used by events and cannot be deleted.
+    index:
+      title: Event types
+      new: New event type
+    new:
+      title: New event type
+    edit:
+      title: Edit event type
+  labels:
+    created: Label created.
+    updated: Label updated.
+    destroyed: Label deleted.
+    index:
+      title: Labels
+      new: New label
+    new:
+      title: New label
+    edit:
+      title: Edit label
+  participations:
+    title: Your participation
+    list: Participants
+    none: Nobody yet.
+    register: Register
+    cancel: Cancel registration
+    add: Add participant
+    notes: Notes
+    note_placeholder: Reason (optional)
+    cancel_reason: Cancellation reason
+    registered: You are registered.
+    cancelled: Registration cancelled.
+    updated: Participation updated.
+    already: Already registered.
+    closed: Registration is closed.
+    staff_only: Registration for this event is handled by the organisers.
+    bulk_apply: Apply to selected
+    bulk_choose: Set selected to…
+    bulk_invalid: Choose a status first.
+    bulk_updated: "%{count} participation(s) updated."
+    select_all: Select all
+    find_user: Find a user to add…
+    no_matches: No matching users.
+    statuses:
+      registered: Registered
+      attended: Attended
+      cancelled: Cancelled
+      no_show: No-show
+  my_events:
+    index:
+      title: My events
+      empty: You have not joined any hike yet.
+  reports:
+    summary:
+      members: Members
+      rows: Rows
+    csv: CSV
+    empty: Nothing to show.
+    index:
+      title: Reports
+    filters:
+      search: Search
+      from: From
+      to: To
+      labels: Labels
+      member: Member
+      status: Status
+    members:
+      title: Member attendance
+      desc: Per member - attended, no-shows, cancellations, attendance rate and the last time they joined an event.
+      rate_hint: "Attendance = attended ÷ (attended + no-shows). Cancelled and still-registered entries are not counted."
+      attended: Attended
+      no_show: No-shows
+      cancelled: Cancelled
+      registered: Registered
+      rate: Attendance
+      search: Search name, username, email
+      last_event: Last joined
+      csv_headers: "Member|Username|Attended|No-shows|Cancelled|Registered|Attendance %|Last event|Last date"
+    events:
+      title: Event summary
+      desc: Per event - registered, attended, no-shows, cancellations and attendance rate.
+      date: Date
+      status: Status
+      search: Search events
+      held: Events held
+      average: Average attendance
+      cancelled_events: Cancelled events
+      csv_headers: "Event|Starts|Type|Status|Registered|Attended|No-shows|Cancelled|Attendance %"

@@ -1,0 +1,47 @@
+.mb-2.flex.flex-wrap.items-center.gap-2
+  = link_to t("nav.reports"), reports_path, class: "text-muted"
+  %span.text-muted ›
+  %h1.m-0= t("reports.members.title")
+
+= render "filters", path: members_reports_path, search: t("reports.members.search")
+
+%turbo-frame#results{data: { turbo_action: "advance" }}
+  - rows = @rows.to_a
+  - attended = rows.sum(&:attended_count)
+  - missed = rows.sum(&:no_show_count)
+  = render "summary", items: [ [ t("reports.summary.members"), rows.size ], [ t("reports.members.attended"), attended ], [ t("reports.members.no_show"), missed ], [ t("reports.members.rate"), (attended + missed).positive? ? "#{(attended * 100.0 / (attended + missed)).round}%" : "—" ] ]
+  %p.mb-2.text-muted.text-sm= t(".rate_hint")
+  .card.p-0.table-scroll
+    %table.table
+      %thead
+        %tr
+          %th= sort_link "name", User.human_attribute_name(:name)
+          %th.num= sort_link "attended", t("reports.members.attended")
+          %th.num= sort_link "no_show", t("reports.members.no_show")
+          %th.num= sort_link "cancelled", t("reports.members.cancelled")
+          %th.num= sort_link "registered", t("reports.members.registered")
+          %th.num= sort_link "rate", t("reports.members.rate")
+          %th= sort_link "last", t("reports.members.last_event")
+      %tbody
+        - rows.each do |u|
+          %tr
+            %td.nowrap= link_to u.name, u, data: { turbo_frame: "_top" }
+            %td.num{class: ("zero" if u.attended_count.zero?)}= u.attended_count
+            %td.num{class: ("zero" if u.no_show_count.zero?)}= u.no_show_count
+            %td.num{class: ("zero" if u.cancelled_count.zero?)}= u.cancelled_count
+            %td.num{class: ("zero" if u.registered_count.zero?)}= u.registered_count
+            %td.num
+              - if u.attendance_rate
+                - pct = (u.attendance_rate * 100).round
+                .rate
+                  %span.rate-track
+                    %span.rate-bar{style: "width: #{pct}%"}
+                  %span.rate-text= "#{pct}%"
+              - else
+                —
+            %td.nowrap
+              - if u.last_event_id
+                %div= fmt_time(u.last_attended_at)
+                %div.text-sm= link_to u.last_event_name, event_path(u.last_event_id), data: { turbo_frame: "_top" }
+              - else
+                —

@@ -1,0 +1,12 @@
+%turbo-frame#candidates
+  - if @query.present?
+    - if @candidates.empty?
+      %p.text-muted.mt-2= t("participations.no_matches")
+    %ul.list-plain.mt-2
+      - @candidates.each do |user|
+        %li.py-1.flex.items-center.gap-2
+          = avatar_for(user, :sm)
+          %span= user.name
+          %span.text-muted.text-sm= user.username
+          = button_to t("participations.add"), event_participations_path(@event), params: { user_id: user.id }, class: "btn btn-secondary",
+            form: { data: { turbo_frame: "_top" } }

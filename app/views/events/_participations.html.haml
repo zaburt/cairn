@@ -1,0 +1,63 @@
+- mine = @event.event_participations.find_by(user_id: current_user.id)
+- open = @event.registration_open?
+
+%section.card.mt-4
+  %h2.text-xl.font-bold.mb-2= t("participations.title")
+
+  - if mine&.registered? || mine&.attended?
+    %p
+      %span.chip{class: "chip-#{mine.status}"}= t("participations.statuses.#{mine.status}")
+    - if mine.registered? && @event.before_deadline?
+      = form_with url: cancel_participation_path(mine), class: "mt-2 flex flex-wrap gap-2" do |f|
+        = f.text_field :cancellation_note, placeholder: t("participations.note_placeholder"), class: "input max-w-xs"
+        = f.submit t("participations.cancel"), class: "btn btn-danger", data: { turbo_confirm: t("common.confirm") }
+  - elsif open
+    = button_to t("participations.register"), event_participations_path(@event), class: "btn"
+  - elsif @event.published? && @event.before_deadline?
+    %p.text-muted= t("participations.staff_only")
+  - elsif @event.published?
+    %p.text-muted= t("participations.closed")
+
+- if can?(:list_participants, @event)
+  %section.card.mt-4
+    %h2.text-xl.font-bold.mb-2= t("participations.list")
+    - staff = can?(:update, EventParticipation)
+    - rows = @event.event_participations.includes(:user).order("users.name").references(:user)
+    - rows = rows.joined unless staff
+
+    - if rows.empty?
+      %p.text-muted= t("participations.none")
+
+    - if staff && rows.any?
+      = form_with url: bulk_event_participations_path(@event), method: :patch, id: "bulk", class: "mb-2 flex flex-wrap items-center gap-2", data: { controller: "checkall" } do |f|
+        %label.flex.items-center.gap-1
+          = check_box_tag nil, 1, false, data: { checkall_target: "master", form: "bulk", action: "checkall#toggle" }
+          %span.text-sm= t("participations.select_all")
+        = f.select :status, EventParticipation::STATUSES.map { |s| [ t("participations.statuses.#{s}"), s ] }, { include_blank: t("participations.bulk_choose") }, class: "input max-w-48"
+        = f.submit t("participations.bulk_apply"), class: "btn btn-secondary"
+
+    %ul.divide-y.list-plain
+      - rows.each do |p|
+        %li.py-2
+          %turbo-frame{id: dom_id(p)}
+            .flex.flex-wrap.items-center.gap-2
+              - if staff
+                = check_box_tag "ids[]", p.id, false, id: nil, form: "bulk", aria: { label: p.user.name }
+              = avatar_for(p.user, :sm)
+              - if can?(:read, p.user)
+                = link_to p.user.name, p.user, data: { turbo_frame: "_top" }
+              - else
+                %span= p.user.name
+              - if staff
+                %span.chip{class: "chip-#{p.status}"}= t("participations.statuses.#{p.status}")
+            - if staff
+              = form_with model: p, url: participation_path(p), method: :patch, class: "mt-2 flex flex-wrap items-center gap-2", data: { controller: "autosubmit", action: "change->autosubmit#change" } do |f|
+                = f.select :status, EventParticipation::STATUSES.map { |s| [ t("participations.statuses.#{s}"), s ] }, {}, class: "input max-w-40"
+                = f.text_field :notes, placeholder: t("participations.notes"), class: "input max-w-xs"
+              - if p.cancellation_note.present?
+                %p.text-sm.text-muted #{t("participations.cancel_reason")}: #{p.cancellation_note}
+
+    - if staff
+      = form_with url: candidates_event_participations_path(@event), method: :get, class: "mt-4", data: { controller: "autosubmit", turbo_frame: "candidates" } do |f|
+        = f.search_field :q, placeholder: t("participations.find_user"), autocomplete: "off", class: "input max-w-xs", data: { action: "input->autosubmit#type" }
+      %turbo-frame#candidates

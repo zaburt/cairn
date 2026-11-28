@@ -1,0 +1,16 @@
+.mb-4.flex.flex-wrap.items-center.justify-between.gap-2
+  %h1= t(".title")
+  = link_to t(".invite"), new_user_path, class: "btn" if can?(:create, User.new(role: "member"))
+
+= form_with url: users_path, method: :get, class: "mb-4 flex flex-wrap gap-2",
+  data: { controller: "autosubmit", turbo_frame: "results", turbo_action: "advance" } do |f|
+  = f.select :limit, ApplicationController::PAGE_SIZES, { selected: page_limit }, class: "input w-auto",
+    aria: { label: t("common.per_page") }, data: { action: "change->autosubmit#change" }
+  = f.search_field :q, value: params[:q], placeholder: t(".search"), class: "input max-w-xs", autocomplete: "off",
+    data: { action: "input->autosubmit#type" }
+  = multi_select :role, t(".roles"), User::ROLES.map { |r| [ t("roles.#{r}"), r ] }, params[:role]
+  = f.select :active, [ [ t(".any_status"), "" ], [ t(".active"), "1" ], [ t(".inactive"), "0" ] ],
+    { selected: params[:active] }, class: "input max-w-40", data: { action: "change->autosubmit#change" }
+
+%turbo-frame#results{data: { turbo_action: "advance" }}
+  = render "results"

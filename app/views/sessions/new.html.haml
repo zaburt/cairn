@@ -1,0 +1,15 @@
+%section.card.mx-auto.max-w-sm
+  %h1= t(".title")
+  = form_with url: session_path do |f|
+    = f.label :login, t(".login"), class: "field"
+    = f.text_field :login, value: params[:login], required: true, autofocus: true, autocomplete: "username",
+      autocapitalize: "none", class: "input"
+
+    = f.label :password, t(".password"), class: "field mt-4"
+    = f.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input"
+
+    %label.my-4.flex.items-center.gap-2
+      = check_box_tag :remember_me, "1"
+      = t(".remember_me")
+
+    = f.submit t(".submit"), class: "btn btn-block"

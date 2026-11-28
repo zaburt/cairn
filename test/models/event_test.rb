@@ -1,0 +1,65 @@
+require 'test_helper'
+
+class EventTest < ActiveSupport::TestCase
+  test 'upcoming and past scopes' do
+    assert_includes Event.upcoming, events(:upcoming)
+    assert_not_includes Event.upcoming, events(:past)
+    assert_includes Event.past, events(:past)
+    assert_equal events(:upcoming), Event.upcoming.first
+  end
+
+  test 'multi-day event stays upcoming until it ends' do
+    events(:past).update!(ends_at: 1.day.from_now)
+    assert_includes Event.upcoming, events(:past)
+  end
+
+  test 'ends_at and deadline must be sensible' do
+    e = events(:upcoming)
+    e.ends_at = e.starts_at - 1.hour
+    assert_not e.valid?
+    e.ends_at = nil
+    e.registration_deadline = e.starts_at + 1.hour
+    assert_not e.valid?
+  end
+
+  test 'label filtering any and all' do
+    events(:upcoming).labels = [ labels(:beginner), labels(:snow) ]
+    events(:past).labels = [ labels(:beginner) ]
+    ids = [ labels(:beginner).id, labels(:snow).id ]
+    assert_equal [ events(:past), events(:upcoming) ].map(&:id).sort, Event.with_labels(ids, 'any').pluck(:id).sort
+    assert_equal [ events(:upcoming).id ], Event.with_labels(ids, 'all').pluck(:id)
+    assert_equal Event.count, Event.with_labels([]).count
+  end
+
+  test 'registration open rules' do
+    assert events(:upcoming).registration_open?
+    assert_not events(:draft).registration_open?
+    assert_not events(:cancelled).registration_open?
+    assert_not events(:past).registration_open?
+    events(:upcoming).registration_deadline = 1.hour.ago
+    assert_not events(:upcoming).registration_open?
+    events(:upcoming).registration_deadline = nil
+    events(:upcoming).self_registration = false
+    assert_not events(:upcoming).registration_open?
+    assert events(:upcoming).before_deadline?
+  end
+
+  test 'self registration is off by default' do
+    assert_not Event.new.self_registration?
+  end
+
+  test 'event type with events cannot be deleted' do
+    assert_not event_types(:day_trip).destroy
+    assert EventType.exists?(event_types(:day_trip).id)
+  end
+
+  test 'deleting a label keeps the events' do
+    events(:upcoming).labels << labels(:snow)
+    labels(:snow).destroy
+    assert Event.exists?(events(:upcoming).id)
+  end
+
+  test 'label colors must be hex' do
+    assert_not Label.new(name: 'x', color: 'red', background_color: '#ffffff').valid?
+  end
+end

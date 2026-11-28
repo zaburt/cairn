@@ -1,0 +1,47 @@
+Rails.application.routes.draw do
+  resource :session
+  resource :password, only: %i[ edit update ]
+  resources :users, except: :destroy do
+    member do
+      get :avatar, to: 'avatars#show'
+      post :reset_password
+      post :deactivate
+      post :activate
+    end
+  end
+  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+
+  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
+  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  get 'up' => 'rails/health#show', as: :rails_health_check
+
+  resources :events do
+    resources :participations, controller: 'event_participations', only: :create do
+      collection do
+        get :candidates
+        patch :bulk
+      end
+    end
+  end
+  resources :participations, controller: 'event_participations', only: :update do
+    post :cancel, on: :member
+  end
+  resources :reports, only: :index do
+    collection do
+      get :members
+      get :events
+    end
+  end
+  get 'my_events', to: 'my_events#index'
+  resources :event_types, except: :show
+  resources :labels, except: :show
+
+  root 'events#index'
+
+  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
+  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  # Defines the root path route ("/")
+  # root "posts#index"
+end

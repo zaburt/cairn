@@ -1,0 +1,25 @@
+upcoming:
+  name: Upcoming Hike
+  starts_at: <%= 5.days.from_now.to_fs(:db) %>
+  registration_deadline: <%= 3.days.from_now.to_fs(:db) %>
+  event_type: day_trip
+  status: published
+  self_registration: true
+
+past:
+  name: Old Hike
+  starts_at: <%= 30.days.ago.to_fs(:db) %>
+  event_type: day_trip
+  status: published
+
+draft:
+  name: Secret Draft
+  starts_at: <%= 20.days.from_now.to_fs(:db) %>
+  event_type: camp
+  status: draft
+
+cancelled:
+  name: Rained Out
+  starts_at: <%= 8.days.from_now.to_fs(:db) %>
+  event_type: day_trip
+  status: cancelled

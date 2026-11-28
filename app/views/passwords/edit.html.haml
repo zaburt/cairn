@@ -1,0 +1,15 @@
+%section.card.mx-auto.max-w-sm
+  %h1= t(".title")
+  = form_with url: password_path, method: :patch do |f|
+    = f.label :current_password, t(".current_password"), class: "field"
+    = f.password_field :current_password, required: true, autocomplete: "current-password", class: "input"
+
+    = f.label :password, t(".new_password"), class: "field mt-4"
+    = f.password_field :password, required: true, minlength: User::MIN_PASSWORD_LENGTH, maxlength: 72,
+      autocomplete: "new-password", class: "input"
+    %p.text-sm.text-muted= t(".hint", count: User::MIN_PASSWORD_LENGTH)
+
+    = f.label :password_confirmation, t(".confirm_password"), class: "field mt-4"
+    = f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input"
+
+    = f.submit t(".submit"), class: "btn btn-block mt-4"

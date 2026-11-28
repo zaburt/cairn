@@ -1,0 +1,15 @@
+= form_with model: label, class: "max-w-md" do |f|
+  - if label.errors.any?
+    .flash.flash-alert= label.errors.full_messages.to_sentence
+  = f.label :name, class: "field"
+  = f.text_field :name, required: true, autofocus: true, class: "input"
+  .mt-4.flex.gap-6
+    %div
+      = f.label :background_color, class: "field"
+      = f.color_field :background_color, class: "color-swatch"
+    %div
+      = f.label :color, class: "field"
+      = f.color_field :color, class: "color-swatch"
+  .mt-6.flex.gap-2
+    = f.submit class: "btn"
+    = link_to t("common.cancel"), labels_path, class: "btn btn-secondary"

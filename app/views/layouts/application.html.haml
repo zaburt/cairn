@@ -1,0 +1,57 @@
+!!!
+%html{lang: I18n.locale, data: { theme: (current_user&.theme unless current_user&.theme == "auto") }}
+  %head
+    %title= content_for(:title) || "Cairn"
+    %meta{name: "viewport", content: "width=device-width,initial-scale=1"}
+    %meta{name: "apple-mobile-web-app-capable", content: "yes"}
+    %meta{name: "application-name", content: "Cairn"}
+    %meta{name: "mobile-web-app-capable", content: "yes"}
+    = csrf_meta_tags
+    = csp_meta_tag
+    = yield :head
+    %link{rel: "icon", href: "/icon.png", type: "image/png"}
+    %link{rel: "icon", href: "/icon.svg", type: "image/svg+xml"}
+    %link{rel: "apple-touch-icon", href: "/icon.png"}
+    = stylesheet_link_tag :app, "data-turbo-track": "reload"
+    = javascript_importmap_tags
+  %body
+    - if authenticated?
+      .shell{data: { controller: "menu", menu_open_class: "menu-open" }}
+        %aside.sidebar#sidebar
+          = link_to root_path, class: "brand" do
+            = image_tag "cairn.svg", alt: "", size: "28x28"
+            = t("app.name")
+          %nav.sidenav{data: { action: "click->menu#close" }}
+            = nav_link t("nav.events"), events_path, icon: :events
+            = nav_link t("nav.my_events"), my_events_path, icon: :my_events
+            = nav_link t("nav.reports"), reports_path, icon: :reports if can?(:read, :reports)
+            = nav_link t("nav.event_types"), event_types_path if can?(:update, EventType)
+            = nav_link t("nav.labels"), labels_path if can?(:update, Label)
+            = nav_link t("nav.users"), users_path if can?(:list, User)
+          .sidefoot
+            = link_to current_user.name, user_path(current_user), class: "nav-link"
+            = button_to t("nav.sign_out"), session_path, method: :delete, class: "nav-link"
+        .scrim{data: { action: "click->menu#close" }}
+        .workspace
+          %header.mobilebar
+            = link_to root_path, class: "brand" do
+              = image_tag "cairn.svg", alt: "", size: "24x24"
+              = t("app.name")
+            %button.menu-button{type: "button", data: { action: "menu#toggle" }, "aria-label": t("nav.menu")}= nav_icon(:menu)
+          %main.container-page
+            - flash.each do |type, message|
+              .flash{class: "flash-#{type == "notice" ? "notice" : "alert"}"}= message
+            = yield
+        %nav.tabbar
+          = nav_link t("nav.events"), events_path, icon: :events, tab: true
+          = nav_link t("nav.my_events"), my_events_path, icon: :my_events, tab: true
+          - if can?(:read, :reports)
+            = nav_link t("nav.reports"), reports_path, icon: :reports, tab: true
+          %button.tab{type: "button", data: { action: "menu#toggle" }}
+            = nav_icon(:menu)
+            %span= t("nav.more")
+    - else
+      %main.container-page.container-guest
+        - flash.each do |type, message|
+          .flash{class: "flash-#{type == "notice" ? "notice" : "alert"}"}= message
+        = yield

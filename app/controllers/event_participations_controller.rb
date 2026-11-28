@@ -1,0 +1,85 @@
+class EventParticipationsController < ApplicationController
+  before_action :set_event, only: %i[ create candidates bulk ]
+  before_action :set_participation, only: %i[ update cancel ]
+
+  # Members and guests register themselves while registration is open;
+  # managers and root users can add any active user at any time.
+  def create
+    user = target_user
+    participation = @event.event_participations.find_or_initialize_by(user: user)
+    authorize! :create, participation
+    return redirect_to @event, alert: t('participations.closed') unless staff? || @event.registration_open?
+
+    if participation.new_record?
+      participation.save!
+    elsif participation.cancelled?
+      participation.reregister!
+    else
+      return redirect_to @event, alert: t('participations.already')
+    end
+    redirect_to @event, notice: t('participations.registered')
+  end
+
+  def update
+    authorize! :update, @participation
+    @participation.apply_status(params.dig(:event_participation, :status)) if params.dig(:event_participation, :status).present?
+    @participation.assign_attributes(params.require(:event_participation).permit(:notes, :cancellation_note))
+    @participation.save!
+    # Inline edits from a row's Turbo Frame update in place, so no flash message is left behind.
+    if request.headers['Turbo-Frame'].present?
+      redirect_to @participation.event
+    else
+      redirect_to @participation.event, notice: t('participations.updated')
+    end
+  end
+
+  # Staff only: active users not yet on the event matching the typed text.
+  def candidates
+    authorize! :update, EventParticipation
+    @query = params[:q].to_s.strip
+    @candidates = if @query.empty?
+                    User.none
+                  else
+                    User.active.where.not(id: @event.event_participations.select(:user_id)).search(@query).order(:name).limit(8)
+                  end
+  end
+
+  def bulk
+    authorize! :update, EventParticipation
+    status = params[:status]
+    return redirect_to @event, alert: t('participations.bulk_invalid') unless EventParticipation::STATUSES.include?(status)
+
+    rows = @event.event_participations.where(id: Array(params[:ids]))
+    EventParticipation.transaction do
+      rows.each do |participation|
+        participation.apply_status(status)
+        participation.save!
+      end
+    end
+    redirect_to @event, notice: t('participations.bulk_updated', count: rows.size)
+  end
+
+  def cancel
+    authorize! :cancel, @participation
+    return redirect_to @participation.event, alert: t('participations.closed') unless staff? || @participation.event.before_deadline?
+
+    @participation.cancel!(note: params[:cancellation_note])
+    redirect_to @participation.event, notice: t('participations.cancelled')
+  end
+
+  private
+    def staff? = current_user.staff?
+
+    def set_event
+      @event = Event.accessible_by(current_ability).find(params[:event_id])
+    end
+
+    def set_participation
+      @participation = EventParticipation.find(params[:id])
+    end
+
+    def target_user
+      return current_user unless staff? && params[:user_id].present?
+      User.active.find(params[:user_id])
+    end
+end

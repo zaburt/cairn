@@ -1,0 +1,48 @@
+<% digest = BCrypt::Password.create("password", cost: 4) %>
+
+root:
+  username: root
+  email: root@example.com
+  name: Rhea Root
+  role: root
+  password_digest: <%= digest %>
+
+manager:
+  username: manager
+  name: Mia Manager
+  role: manager
+  password_digest: <%= digest %>
+
+member:
+  username: member
+  email: member@example.com
+  name: Mel Member
+  phone: "5551112233"
+  role: member
+  password_digest: <%= digest %>
+
+other_member:
+  username: other
+  name: Otto Member
+  role: member
+  password_digest: <%= digest %>
+
+guest:
+  username: guest
+  name: Gus Guest
+  role: guest
+  password_digest: <%= digest %>
+
+inactive:
+  username: gone
+  name: Ina Inactive
+  role: member
+  active: false
+  password_digest: <%= digest %>
+
+must_change:
+  username: newbie
+  name: Nia Newbie
+  role: member
+  must_change_password: true
+  password_digest: <%= digest %>

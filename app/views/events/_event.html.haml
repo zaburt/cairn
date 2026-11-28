@@ -1,0 +1,13 @@
+= link_to event, class: "card event-row event-#{event.status}", data: { turbo_frame: "_top" } do
+  %span.event-icon{"aria-hidden": "true"}= { "published" => "●", "draft" => "✎", "cancelled" => "✕" }[event.status]
+  .event-body
+    .flex.flex-wrap.items-center.gap-2
+      %span.text-lg.font-bold.event-name= event.name
+      %span.chip.chip-type= event.event_type.name
+      = status_chip(event)
+      - if local_assigns[:participation]
+        %span.chip{class: "chip-#{participation.status}"}= t("participations.statuses.#{participation.status}")
+    .text-muted= event_dates(event)
+    .mt-1.flex.flex-wrap.gap-1
+      - event.labels.each do |label|
+        = render "labels/chip", label: label

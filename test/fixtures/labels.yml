@@ -1,0 +1,9 @@
+beginner:
+  name: Beginner
+  color: "#111111"
+  background_color: "#cfe9d3"
+
+snow:
+  name: Snow
+  color: "#123a5e"
+  background_color: "#d6e8f7"

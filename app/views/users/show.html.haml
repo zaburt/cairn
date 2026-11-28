@@ -1,0 +1,37 @@
+- private_ok = can?(:view_private, @user)
+.card.max-w-lg
+  .flex.items-center.gap-3
+    = avatar_for(@user, :lg)
+    %h1= @user.name
+  %p.text-muted
+    = t("roles.#{@user.role}")
+    - unless @user.active?
+      %span.chip.chip-draft= t("users.index.inactive")
+
+  - if private_ok
+    %dl.mt-4.grid.grid-labels.gap-x-4.gap-y-1
+      - %i[ username email phone id_number license_number membership_number ].each do |attr|
+        - if @user[attr].present?
+          %dt.font-semibold= User.human_attribute_name(attr)
+          %dd= @user[attr]
+
+  .mt-6.flex.flex-wrap.gap-2
+    = link_to t("common.edit"), edit_user_path(@user), class: "btn" if can?(:update, @user)
+    = link_to t(".change_password"), edit_password_path, class: "btn btn-secondary" if @user == current_user
+    - if @user != current_user
+      = button_to t(".reset_password"), reset_password_user_path(@user), class: "btn btn-secondary",
+        form: { data: { turbo_confirm: t(".confirm_reset") } } if can?(:reset_password, @user)
+      - if can?(:deactivate, @user)
+        - if @user.active?
+          = button_to t(".deactivate"), deactivate_user_path(@user), class: "btn btn-danger",
+            form: { data: { turbo_confirm: t(".confirm_deactivate") } }
+        - else
+          = button_to t(".activate"), activate_user_path(@user), class: "btn btn-secondary"
+
+- if @participations
+  %h2.mt-6.mb-3= t(".events")
+  - if @participations.empty?
+    %p.text-muted= t(".no_events")
+  .grid.gap-3
+    - @participations.each do |p|
+      = render "events/event", event: p.event, participation: p

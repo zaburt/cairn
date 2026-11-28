@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: cairn
+      POSTGRES_PASSWORD: cairn
+      POSTGRES_DB: cairn_production
+    volumes:
+      # PostgreSQL 18+ images keep the versioned data directory under /var/lib/postgresql
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cairn -d cairn_production"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?set SECRET_KEY_BASE in .env}
+      DATABASE_URL: postgres://cairn:cairn@db:5432/cairn_production
+      CAIRN_STORAGE_PATH: /app/storage
+      # Set to "true" when running behind an HTTPS reverse proxy
+      CAIRN_FORCE_SSL: ${CAIRN_FORCE_SSL:-false}
+    volumes:
+      - app_storage:/app/storage
+
+volumes:
+  db_data:
+  app_storage:

@@ -1,0 +1,22 @@
+.card.card-event
+  .flex.flex-wrap.items-center.gap-2
+    %h1= @event.name
+    %span.chip.chip-type= @event.event_type.name
+    = status_chip(@event)
+  %p.text-muted= event_dates(@event)
+  - if @event.registration_deadline
+    %p.text-muted
+      #{Event.human_attribute_name(:registration_deadline)}: #{fmt_time(@event.registration_deadline)}
+  .mt-2.flex.flex-wrap.gap-1
+    - @event.labels.each do |label|
+      = render "labels/chip", label: label
+
+  .rich-text.mt-4= @event.announcement
+
+  .mt-6.flex.flex-wrap.gap-2
+    = link_to t("common.edit"), edit_event_path(@event), class: "btn" if can?(:update, @event)
+    = button_to t("common.delete"), event_path(@event), method: :delete, class: "btn btn-danger",
+      form: { data: { turbo_confirm: t("common.confirm") } } if can?(:destroy, @event)
+    = link_to t("common.back"), events_path, class: "btn btn-secondary"
+
+= render "participations"

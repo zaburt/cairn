@@ -1,0 +1,186 @@
+require 'test_helper'
+
+class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
+  test 'member registers for an open event' do
+    sign_in_as users(:other_member)
+    assert_difference 'EventParticipation.count', 1 do
+      post event_participations_path(events(:upcoming))
+    end
+    p = EventParticipation.find_by!(user: users(:other_member), event: events(:upcoming))
+    assert p.registered?
+    assert p.registered_at
+  end
+
+  test 'registering twice does not duplicate' do
+    sign_in_as users(:member)
+    assert_no_difference 'EventParticipation.count' do
+      post event_participations_path(events(:upcoming))
+    end
+    assert_equal I18n.t('participations.already'), flash[:alert]
+  end
+
+  test 'member cannot register for someone else' do
+    sign_in_as users(:other_member)
+    post event_participations_path(events(:upcoming)), params: { user_id: users(:guest).id }
+    assert EventParticipation.exists?(user: users(:other_member), event: events(:upcoming))
+    assert_equal 'cancelled', participation(:guest_upcoming).status
+  end
+
+  def participation(key) = event_participations(key).reload
+
+  test 'registration closed after the deadline, past, draft and cancelled events' do
+    sign_in_as users(:other_member)
+    events(:upcoming).update!(registration_deadline: 1.hour.ago)
+    [ :upcoming, :past, :cancelled ].each do |e|
+      assert_no_difference 'EventParticipation.count' do
+        post event_participations_path(events(e))
+      end
+    end
+    post event_participations_path(events(:draft))
+    assert_response :not_found
+  end
+
+  test 'self registration can be switched off per event' do
+    events(:upcoming).update!(self_registration: false)
+    sign_in_as users(:other_member)
+    assert_no_difference 'EventParticipation.count' do
+      post event_participations_path(events(:upcoming))
+    end
+    assert_equal I18n.t('participations.closed'), flash[:alert]
+    get event_path(events(:upcoming))
+    assert_select 'button', text: I18n.t('participations.register'), count: 0
+    sign_out
+    sign_in_as users(:manager)
+    assert_difference 'EventParticipation.count', 1 do
+      post event_participations_path(events(:upcoming)), params: { user_id: users(:other_member).id }
+    end
+  end
+
+  test 'guest can register like a member' do
+    events(:upcoming).update!(registration_deadline: nil)
+    sign_in_as users(:guest)
+    post event_participations_path(events(:upcoming))
+    assert participation(:guest_upcoming).registered?
+    assert_nil participation(:guest_upcoming).cancelled_at
+    assert_nil participation(:guest_upcoming).cancellation_note
+  end
+
+  test 'member cancels before deadline with a note' do
+    sign_in_as users(:member)
+    post cancel_participation_path(event_participations(:member_upcoming)), params: { cancellation_note: 'Work' }
+    p = participation(:member_upcoming)
+    assert p.cancelled?
+    assert p.cancelled_at
+    assert_equal 'Work', p.cancellation_note
+  end
+
+  test 'member cannot cancel after the deadline but staff can' do
+    events(:upcoming).update!(registration_deadline: 1.hour.ago)
+    sign_in_as users(:member)
+    post cancel_participation_path(event_participations(:member_upcoming))
+    assert participation(:member_upcoming).registered?
+    sign_out
+    sign_in_as users(:manager)
+    post cancel_participation_path(event_participations(:member_upcoming))
+    assert participation(:member_upcoming).cancelled?
+  end
+
+  test "member cannot cancel someone else's participation" do
+    sign_in_as users(:other_member)
+    post cancel_participation_path(event_participations(:member_upcoming))
+    assert participation(:member_upcoming).registered?
+  end
+
+  test 'member cannot change status or notes' do
+    sign_in_as users(:member)
+    patch participation_path(event_participations(:member_upcoming)), params: { event_participation: { status: 'attended', notes: 'x' } }
+    assert participation(:member_upcoming).registered?
+  end
+
+  test 'manager sets attended and notes, and cancelled_at stays consistent' do
+    sign_in_as users(:manager)
+    patch participation_path(event_participations(:member_upcoming)), params: { event_participation: { status: 'attended', notes: 'Great' } }
+    p = participation(:member_upcoming)
+    assert p.attended?
+    assert_equal 'Great', p.notes
+    patch participation_path(p), params: { event_participation: { status: 'cancelled' } }
+    assert participation(:member_upcoming).cancelled_at
+    patch participation_path(p), params: { event_participation: { status: 'registered' } }
+    assert_nil participation(:member_upcoming).cancelled_at
+  end
+
+  test 'manager adds a user at any time' do
+    events(:upcoming).update!(registration_deadline: 1.hour.ago)
+    sign_in_as users(:manager)
+    assert_difference 'EventParticipation.count', 1 do
+      post event_participations_path(events(:upcoming)), params: { user_id: users(:other_member).id }
+    end
+  end
+
+  test 'bulk update changes only the selected participations of this event' do
+    sign_in_as users(:manager)
+    patch bulk_event_participations_path(events(:upcoming)), params: { ids: [ event_participations(:member_upcoming).id ], status: 'attended' }
+    assert participation(:member_upcoming).attended?
+    assert_not participation(:guest_upcoming).attended?
+    patch bulk_event_participations_path(events(:upcoming)), params: { ids: [ event_participations(:member_upcoming).id ], status: 'bogus' }
+    assert_equal I18n.t('participations.bulk_invalid'), flash[:alert]
+  end
+
+  test 'member cannot bulk update' do
+    sign_in_as users(:member)
+    patch bulk_event_participations_path(events(:upcoming)), params: { ids: [ event_participations(:member_upcoming).id ], status: 'attended' }
+    assert participation(:member_upcoming).registered?
+  end
+
+  test 'candidate search lists only matching users not yet on the event' do
+    sign_in_as users(:manager)
+    get candidates_event_participations_path(events(:upcoming)), params: { q: 'Member' }
+    assert_select 'li', text: /Mel Member/, count: 0
+    assert_select 'li', text: /Otto Member/
+    get candidates_event_participations_path(events(:upcoming)), params: { q: '' }
+    assert_select 'li', 0
+    sign_in_as users(:member)
+    get candidates_event_participations_path(events(:upcoming)), params: { q: 'a' }
+    assert_response :redirect
+  end
+
+  test 'inline row update from a turbo frame leaves no flash' do
+    sign_in_as users(:manager)
+    patch participation_path(event_participations(:member_upcoming)), params: { event_participation: { status: 'attended' } },
+                                                                      headers: { 'Turbo-Frame' => 'x' }
+    assert participation(:member_upcoming).attended?
+    assert_nil flash[:notice]
+  end
+
+  test 'event page: members see names without notes, staff see notes' do
+    sign_in_as users(:member)
+    get event_path(events(:upcoming))
+    assert_select 'li', text: /Mel Member/
+    assert_no_match(/Brings a friend/, response.body)
+    assert_no_match(/Gus Guest/, response.body)
+    sign_out
+    sign_in_as users(:manager)
+    get event_path(events(:upcoming))
+    assert_select "input[value='Brings a friend']"
+    assert_select 'li', text: /Gus Guest/
+  end
+
+  test 'guest does not see the participants list' do
+    sign_in_as users(:guest)
+    get event_path(events(:upcoming))
+    assert_response :success
+    assert_select 'h2', text: 'Participants', count: 0
+  end
+
+  test 'my events lists own history only' do
+    sign_in_as users(:member)
+    get my_events_path
+    assert_response :success
+    assert_select 'a.event-row .event-name', text: 'Upcoming Hike'
+    assert_select 'a.event-row .event-name', text: 'Old Hike'
+    sign_out
+    sign_in_as users(:other_member)
+    get my_events_path
+    assert_select 'a.event-row .event-name', text: 'Upcoming Hike', count: 0
+  end
+end

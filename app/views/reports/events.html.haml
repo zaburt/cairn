@@ -1,0 +1,51 @@
+.mb-2.flex.flex-wrap.items-center.gap-2
+  = link_to t("nav.reports"), reports_path, class: "text-muted"
+  %span.text-muted ›
+  %h1.m-0= t("reports.events.title")
+
+= render "filters", path: events_reports_path, search: t("reports.events.search")
+
+%turbo-frame#results{data: { turbo_action: "advance" }}
+  - rows = @rows.to_a
+  - if rows.empty?
+    %p.text-muted= t("reports.empty")
+  - else
+    - attended = rows.sum(&:attended_count)
+    - missed = rows.sum(&:no_show_count)
+    - held = rows.count { |e| e.status != "cancelled" && e.starts_at <= Time.current }
+    = render "summary", items: [ [ t("reports.events.held"), held ], [ t("reports.members.attended"), attended ], [ t("reports.events.average"), held.positive? ? (attended.to_f / held).round(1) : "—" ], [ t("reports.events.cancelled_events"), rows.count { |e| e.status == "cancelled" } ] ]
+    %p.mb-2.text-muted.text-sm= t("reports.members.rate_hint")
+    .card.p-0.table-scroll
+      %table.table
+        %thead
+          %tr
+            %th= sort_link "name", Event.human_attribute_name(:name)
+            %th= sort_link "date", t("reports.events.date")
+            %th= sort_link "type", Event.human_attribute_name(:event_type)
+            %th= sort_link "status", t("reports.events.status")
+            %th.num= sort_link "registered", t("reports.members.registered")
+            %th.num= sort_link "attended", t("reports.members.attended")
+            %th.num= sort_link "no_show", t("reports.members.no_show")
+            %th.num= sort_link "cancelled", t("reports.members.cancelled")
+            %th.num= sort_link "rate", t("reports.members.rate")
+        %tbody
+          - rows.each do |e|
+            %tr
+              %td= link_to e.name, e, data: { turbo_frame: "_top" }
+              %td.nowrap= fmt_time(e.starts_at)
+              %td= e.event_type.name
+              %td
+                %span.chip{class: "chip-#{e.status}"}= t("events.statuses.#{e.status}")
+              %td.num{class: ("zero" if e.registered_count.zero?)}= e.registered_count
+              %td.num{class: ("zero" if e.attended_count.zero?)}= e.attended_count
+              %td.num{class: ("zero" if e.no_show_count.zero?)}= e.no_show_count
+              %td.num{class: ("zero" if e.cancelled_count.zero?)}= e.cancelled_count
+              %td.num
+                - if e.attendance_rate
+                  - pct = (e.attendance_rate * 100).round
+                  .rate
+                    %span.rate-track
+                      %span.rate-bar{style: "width: #{pct}%"}
+                    %span.rate-text= "#{pct}%"
+                - else
+                  —

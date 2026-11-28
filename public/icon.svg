@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="Cairn">
+  <clipPath id="disc"><circle cx="50" cy="50" r="46"/></clipPath>
+  <circle cx="50" cy="50" r="46" fill="#ffc400" stroke="#111111" stroke-width="4"/>
+  <g clip-path="url(#disc)">
+    <path d="M-12 96 L28 40 L62 96 Z" fill="#e0a800"/>
+    <path d="M0 96 L74 40 L100 96 Z" fill="#111111"/>
+    <g transform="translate(35.6 21.3) scale(0.7)" color="#111111">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 34 L24 16" stroke-width="8"/>
+        <path d="M24 19 L33 26" stroke-width="5.5"/>
+        <path d="M33 25 L39 44" stroke-width="2.5"/>
+        <path d="M21 34 L32 36 L32 44" stroke-width="7"/>
+        <path d="M21 34 L15 48 L10 59" stroke-width="7"/>
+      </g>
+      <circle cx="25.5" cy="8" r="6.2" fill="currentColor"/>
+      <rect x="11" y="13" width="11" height="20" rx="5.5" fill="currentColor"/>
+      <rect x="10" y="10" width="13" height="5" rx="2.5" fill="currentColor"/>
+      <rect x="28" y="42" width="10" height="5" rx="2.5" fill="currentColor"/>
+      <rect x="4" y="58" width="11" height="5" rx="2.5" fill="currentColor"/>
+    </g>
+  </g>
+</svg>

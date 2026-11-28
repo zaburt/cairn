@@ -1,0 +1,26 @@
+member_upcoming:
+  event: upcoming
+  user: member
+  status: registered
+  registered_at: <%= 2.days.ago.to_fs(:db) %>
+  notes: Brings a friend
+
+other_past:
+  event: past
+  user: other_member
+  status: attended
+  registered_at: <%= 40.days.ago.to_fs(:db) %>
+
+member_past:
+  event: past
+  user: member
+  status: no_show
+  registered_at: <%= 40.days.ago.to_fs(:db) %>
+
+guest_upcoming:
+  event: upcoming
+  user: guest
+  status: cancelled
+  registered_at: <%= 3.days.ago.to_fs(:db) %>
+  cancelled_at: <%= 1.day.ago.to_fs(:db) %>
+  cancellation_note: Sick

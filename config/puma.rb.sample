@@ -1,0 +1,251 @@
+
+# puma default max threads is 16, database pool default is 5 hence we set to 5
+max_threads = ENV.fetch("RAILS_MAX_THREADS", 5).to_i
+min_threads = ENV.fetch("RAILS_MIN_THREADS", max_threads).to_i
+threads min_threads, max_threads
+
+port ENV.fetch("PORT", 3000).to_i
+
+# Single mode (0 workers) is the default. Set PUMA_WORKER_PROCESSES to 2+ for
+# multi-process concurrency.
+workers_count = ENV.fetch("PUMA_WORKER_PROCESSES", 0).to_i
+workers workers_count if workers_count > 0
+worker_timeout ENV.fetch("PUMA_WORKER_TIMEOUT", 60).to_i if workers_count > 0
+
+if workers_count > 0
+  # Max time a worker has to finish booting before the master kills and respawns it.
+  worker_boot_timeout ENV.fetch("PUMA_WORKER_BOOT_TIMEOUT", 60).to_i
+
+  # Grace period for a worker to finish in-flight requests during a phased
+  # restart/stop before it is force-killed. Needed for safe worker recycling.
+  worker_shutdown_timeout ENV.fetch("PUMA_WORKER_SHUTDOWN_TIMEOUT", 30).to_i
+end
+
+pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
+
+quiet if ENV.fetch("PUMA_QUIET", "false").match?(/\A(true|1|yes)\z/i)
+
+if ENV["PUMA_PERSISTENT_TIMEOUT"]
+  persistent_timeout ENV["PUMA_PERSISTENT_TIMEOUT"].to_i
+end
+
+# Expose Puma control app only if explicitly enabled. In cluster mode
+# (PUMA_WORKER_PROCESSES > 0) this also enables scheduled worker recycling via
+# `pumactl phased-restart` (or `GET /phased-restart?token=...`) without downtime.
+# Example:
+#   PUMA_CONTROL_URL=tcp://0.0.0.0:9293
+#   PUMA_CONTROL_TOKEN=some-secret
+if ENV["PUMA_CONTROL_URL"]
+  activate_control_app(
+    ENV["PUMA_CONTROL_URL"],
+    auth_token: ENV["PUMA_CONTROL_TOKEN"]
+  )
+end
+
+if ENV.fetch("PUMA_QUEUE_REQUESTS", "true").match?(/\A(true|1|yes)\z/i)
+  queue_requests true
+else
+  queue_requests false
+end
+
+# out_of_band requires a block; runs between requests (e.g. to trigger GC).
+if ENV.fetch("PUMA_OOBGC", "false").match?(/\A(true|1|yes)\z/i)
+  out_of_band { GC.start }
+end
+
+# Drain in-flight requests before shutdown so rolling restarts are zero-downtime.
+drain_on_shutdown
+
+lowlevel_error_handler do |err, env|
+  warn "Puma error: #{err.class}: #{err.message}"
+  [500, { "Content-Type" => "text/plain" }, ["Internal Server Error"]]
+end
+
+fork_worker_enabled = ENV.fetch("PUMA_FORK_WORKER_ENABLED", "false").match?(/\A(true|1|yes)\z/i)
+
+# Preload the app for better memory (copy-on-write) behavior with clustered workers.
+if workers_count > 0
+  # Puma 8 preloads by default when workers > 1, and a preloaded cluster makes
+  # Cluster#phased_restart return false, i.e. a phased restart silently becomes
+  # a hot restart. fork_worker already preloads the app in worker 0 and keeps
+  # phased restarts working, so explicitly turn preloading off when it is enabled.
+  preload_app!(!fork_worker_enabled)
+
+  # Optional: reduce dirty pages before fork for better CoW memory efficiency.
+  # `nakayoshi_fork` was removed in Puma 6+; this is the manual equivalent.
+  # before_fork { GC.compact if GC.respond_to?(:compact) }
+
+  # Disconnect DB connections in the master before forking to prevent
+  # workers from sharing a corrupted socket-level connection.
+  before_fork do
+    ActiveRecord::Base.connection_pool.disconnect! if defined?(ActiveRecord::Base)
+  end
+
+  # Reconnect resources after fork when using clustered mode.
+  before_worker_boot do
+    if defined?(ActiveRecord::Base)
+      begin
+        ActiveRecord::Base.establish_connection
+      rescue StandardError => e
+        warn "ActiveRecord reconnect failed in Puma worker boot: #{e.class}: #{e.message}"
+      end
+    end
+  end
+
+  # Optional: Puma's "fork_worker" mode (a.k.a. fork server). Worker 0 stays
+  # warm and preloaded, and every other cluster worker is forked from worker 0
+  # instead of the master (reforked on demand, see below) - which
+  # keeps copy-on-write memory sharing high and counteracts the gradual heap
+  # fragmentation/RSS growth long-running workers accumulate, without needing a
+  # full `pumactl phased-restart`. Requires `workers >= 1` (already guaranteed
+  # by this `if`). It replaces `preload_app!`, which is turned off in this mode
+  # because it would disable phased restarts.
+  #
+  # Worker 0 may already be serving requests (and so hold open DB
+  # connections) before it reforks the rest of the cluster, so those
+  # connections must be dropped/reopened around the refork exactly like the
+  # before_fork/before_worker_boot hooks above - otherwise forked workers would
+  # inherit a shared, corrupted connection.
+  #   PUMA_FORK_WORKER_ENABLED=true
+  #   PUMA_FORK_WORKER_REFORK_AFTER=1000  # requests worker 0 serves before the single automatic refork; 0 = no automatic refork
+  # Puma performs the automatic refork only ONCE per master process. Further reforks
+  # must be triggered with `pumactl refork` or `kill -s URG <master pid>` (e.g. from a
+  # scheduled job).
+  if fork_worker_enabled
+    fork_worker ENV.fetch("PUMA_FORK_WORKER_REFORK_AFTER", 1000).to_i
+
+    before_refork do
+      ActiveRecord::Base.connection_pool.disconnect! if defined?(ActiveRecord::Base)
+    end
+
+    after_refork do
+      if defined?(ActiveRecord::Base)
+        begin
+          ActiveRecord::Base.establish_connection
+        rescue StandardError => e
+          warn "ActiveRecord reconnect failed in Puma after_refork: #{e.class}: #{e.message}"
+        end
+      end
+    end
+  end
+
+  # Optional: automatically recycle workers that grow past a RAM threshold, and/or
+  # do a rolling restart of all workers on a schedule, to bound per-worker memory
+  # growth between deploys. Monitoring runs in the master process.
+  # Requires the `puma_worker_killer` gem.
+  if ENV.fetch("PUMA_WORKER_KILLER_ENABLED", "false").match?(/\A(true|1|yes)\z/i)
+    require "puma_worker_killer"
+
+    PumaWorkerKiller.config do |c|
+      c.ram = ENV.fetch("PUMA_WORKER_KILLER_RAM_MB", 1024).to_i
+      c.frequency = ENV.fetch("PUMA_WORKER_KILLER_FREQUENCY", 20).to_i
+      c.percent_usage = ENV.fetch("PUMA_WORKER_KILLER_PERCENT_USAGE", 0.98).to_f
+      # 0 (or empty/non-numeric) disables rolling restarts; the gem treats 0 as truthy.
+      rolling_restart_seconds = ENV.fetch("PUMA_WORKER_KILLER_ROLLING_RESTART_SECONDS", 3600 * 6).to_i
+      c.rolling_restart_frequency = rolling_restart_seconds.positive? ? rolling_restart_seconds : false
+      # Random 0..N second delay added to the rolling restart interval so hosts do not restart in lockstep.
+      # Negative values are clamped to 0: an empty range makes rand return nil and breaks boot.
+      c.rolling_restart_splay_seconds = 0.0..[ENV.fetch("PUMA_WORKER_KILLER_ROLLING_RESTART_SPLAY_SECONDS", 300).to_f, 0.0].max
+      c.reaper_status_logs = ENV.fetch("PUMA_WORKER_KILLER_LOG_STATUS", "true").match?(/\A(true|1|yes)\z/i)
+    end
+
+    # This file is evaluated before Puma::Launcher builds Puma::Cluster, and
+    # PumaWorkerKiller looks the cluster up via ObjectSpace when started. Start
+    # it from before_fork, when the cluster exists and we are in the master.
+    before_fork do
+      PumaWorkerKiller.start
+    end
+  end
+end
+
+# Optional hooks for observability/logging.
+if ENV["PUMA_LOG_WORKER_EVENTS"] && ENV["PUMA_LOG_WORKER_EVENTS"].match?(/\A(true|1|yes)\z/i)
+  before_fork do
+    Rails.logger.info("Puma master booting with #{workers_count} workers") if defined?(Rails) && Rails.respond_to?(:logger) && Rails.logger
+  end
+
+  before_worker_boot do |index|
+    Rails.logger.info("Puma worker #{index} booted, PID #{Process.pid}") if defined?(Rails) && Rails.respond_to?(:logger) && Rails.logger
+  end
+
+  before_worker_shutdown do
+    Rails.logger.info("Puma worker shutting down, PID #{Process.pid}") if defined?(Rails) && Rails.respond_to?(:logger) && Rails.logger
+  end
+end
+
+# Optional: periodic memory/GC diagnostics to help track down RSS growth over
+# the process lifetime (e.g. investigating gradual response-time regressions
+# that disappear after a restart). By default only lightweight stats are logged
+# (RSS + GC.stat). The per-class breakdown walks the whole heap with
+# ObjectSpace.each_object, which pauses the process for a time proportional to
+# the heap size (visible as periodic latency spikes), so it is a separate
+# opt-in; only enable it while actively debugging.
+#   PUMA_MEMORY_DIAGNOSTICS=true
+#   PUMA_MEMORY_DIAGNOSTICS_INTERVAL=1800    # seconds between snapshots, default 30 min
+#   PUMA_MEMORY_DIAGNOSTICS_HEAP_WALK=true   # also log the per-class heap breakdown (expensive), default false
+#   PUMA_MEMORY_DIAGNOSTICS_TOP_CLASSES=20   # how many classes to log per heap walk
+if ENV.fetch("PUMA_MEMORY_DIAGNOSTICS", "false").match?(/\A(true|1|yes)\z/i)
+  require "objspace"
+
+  memory_diagnostics_thread = nil
+
+  start_memory_diagnostics = lambda do
+    interval = ENV.fetch("PUMA_MEMORY_DIAGNOSTICS_INTERVAL", 1800).to_i
+    top_n = ENV.fetch("PUMA_MEMORY_DIAGNOSTICS_TOP_CLASSES", 20).to_i
+    heap_walk = ENV.fetch("PUMA_MEMORY_DIAGNOSTICS_HEAP_WALK", "false").match?(/\A(true|1|yes)\z/i)
+
+    memory_diagnostics_thread = Thread.new do
+      loop do
+        sleep interval
+
+        begin
+          rss_kb = begin
+            vmrss_kb = File.read("/proc/self/status")[/VmRSS:\s*(\d+)\s*kB/, 1]
+            vmrss_kb ? vmrss_kb.to_i : nil
+          rescue StandardError
+            nil
+          end
+          gc_stat = GC.stat
+
+          warn "[memory-diagnostics] pid=#{Process.pid} rss_kb=#{rss_kb.inspect} " \
+               "heap_live_slots=#{gc_stat[:heap_live_slots]} old_objects=#{gc_stat[:old_objects]} " \
+               "total_allocated_objects=#{gc_stat[:total_allocated_objects]} " \
+               "malloc_increase_bytes=#{gc_stat[:malloc_increase_bytes]} " \
+               "major_gc_count=#{gc_stat[:major_gc_count]} minor_gc_count=#{gc_stat[:minor_gc_count]}"
+
+          if heap_walk
+            class_counts = Hash.new(0)
+            class_bytes = Hash.new(0)
+
+            ObjectSpace.each_object do |obj|
+              begin
+                klass = obj.class
+                class_counts[klass] += 1
+                class_bytes[klass] += ObjectSpace.memsize_of(obj)
+              rescue StandardError
+                next
+              end
+            end
+
+            class_bytes.sort_by { |_, bytes| -bytes }.first(top_n).each do |klass, bytes|
+              warn "[memory-diagnostics] class=#{klass} count=#{class_counts[klass]} bytes=#{bytes}"
+            end
+          end
+        rescue StandardError => e
+          warn "[memory-diagnostics] error: #{e.class}: #{e.message}"
+        end
+      end
+    end
+  end
+
+  # Stop the thread cleanly so it never interferes with graceful shutdown.
+  stop_memory_diagnostics = -> { memory_diagnostics_thread&.kill }
+
+  if workers_count > 0
+    before_worker_boot { start_memory_diagnostics.call }
+    before_worker_shutdown { stop_memory_diagnostics.call }
+  else
+    start_memory_diagnostics.call
+    after_stopped { stop_memory_diagnostics.call }
+  end
+end

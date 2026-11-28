@@ -1,0 +1,43 @@
+= form_with model: event do |f|
+  - if event.errors.any?
+    .flash.flash-alert= event.errors.full_messages.to_sentence
+
+  .max-w-2xl
+    = f.label :name, class: "field"
+    = f.text_field :name, required: true, class: "input"
+
+    .mt-4.grid.grid-two.gap-4
+      %div
+        = f.label :starts_at, class: "field"
+        = datetime_picker f, :starts_at, required: true
+      %div
+        = f.label :ends_at, class: "field"
+        = datetime_picker f, :ends_at
+      %div
+        = f.label :event_type_id, class: "field"
+        = f.collection_select :event_type_id, EventType.order(:name), :id, :name, { include_blank: true }, required: true, class: "input"
+      %div
+        = f.label :status, class: "field"
+        = f.select :status, Event::STATUSES.map { |s| [ t("events.statuses.#{s}"), s ] }, {}, class: "input"
+      %div
+        = f.label :registration_deadline, class: "field"
+        = datetime_picker f, :registration_deadline
+
+    %label.mt-4.flex.items-center.gap-2
+      = f.check_box :self_registration
+      = Event.human_attribute_name(:self_registration)
+
+    %fieldset.mt-4
+      %legend.field= Event.human_attribute_name(:labels)
+      .flex.flex-wrap.gap-3
+        = f.collection_check_boxes :label_ids, Label.order(:name), :id, :name do |b|
+          %label.flex.items-center.gap-1
+            = b.check_box
+            = b.text
+
+    = f.label :announcement, class: "field mt-4"
+    = f.rich_text_area :announcement
+
+    .mt-6.flex.gap-2
+      = f.submit class: "btn"
+      = link_to t("common.cancel"), event.persisted? ? event : events_path, class: "btn btn-secondary"

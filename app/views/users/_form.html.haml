@@ -1,0 +1,54 @@
+= form_with model: user, class: "max-w-lg" do |f|
+  - if user.errors.any?
+    .flash.flash-alert= user.errors.full_messages.to_sentence
+
+  - staff = current_user.staff?
+  = f.label :name, class: "field"
+  = f.text_field :name, required: true, class: "input"
+
+  - if staff
+    = f.label :username, class: "field mt-4"
+    = f.text_field :username, required: true, autocapitalize: "none", class: "input"
+    = f.label :email, class: "field mt-4"
+    = f.email_field :email, class: "input"
+
+  = f.label :phone, class: "field mt-4"
+  = f.telephone_field :phone, class: "input"
+
+  - if staff
+    = f.label :id_number, class: "field mt-4"
+    = f.text_field :id_number, inputmode: "numeric", maxlength: 11, disabled: user == current_user, class: "input"
+    = f.label :license_number, class: "field mt-4"
+    = f.text_field :license_number, class: "input"
+    = f.label :membership_number, class: "field mt-4"
+    = f.text_field :membership_number, class: "input"
+
+  - if current_user.staff?
+    = f.label :role, class: "field mt-4"
+    = f.select :role, (current_user.root? ? User::ROLES : User::ROLES - %w[root]).map { |r| [ t("roles.#{r}"), r ] },
+      {}, class: "input"
+
+  = f.label :avatar, class: "field mt-4"
+  = f.file_field :avatar, accept: "image/jpeg,image/png,image/webp", class: "input"
+  %p.text-sm.text-muted= t("users.avatar_hint")
+  - if user.persisted? && user.avatar.attached?
+    %label.mt-2.flex.items-center.gap-2
+      = check_box_tag :remove_avatar, "1"
+      = t("users.remove_avatar")
+
+  = f.label :locale, class: "field mt-4"
+  = f.select :locale, [ [ "English", "en" ], [ "Türkçe", "tr" ] ], {}, class: "input"
+
+  = f.label :date_format, class: "field mt-4"
+  = f.select :date_format, User::DATE_FORMATS.keys.map { |k| [ t("users.date_formats.#{k}"), k ] }, {}, class: "input"
+
+  = f.label :time_format, class: "field mt-4"
+  = f.select :time_format, User::TIME_FORMATS.keys.map { |k| [ t("users.time_formats.#{k}"), k ] }, {}, class: "input"
+
+  = f.label :theme, class: "field mt-4"
+  = f.select :theme, User::THEMES.map { |k| [ t("users.themes.#{k}"), k ] }, {}, class: "input",
+    data: ({ controller: "theme-preview", action: "change->theme-preview#apply" } if @user == current_user)
+
+  .mt-6.flex.gap-2
+    = f.submit class: "btn"
+    = link_to t("common.cancel"), user.persisted? ? user : users_path, class: "btn btn-secondary"

@@ -1,0 +1,6 @@
+%h1= t(".title")
+.grid.grid-two.gap-3
+  - [ [ :members, members_reports_path ], [ :events, events_reports_path ] ].each do |key, path|
+    = link_to path, class: "card block" do
+      %h2.font-bold.mt-0= t("reports.#{key}.title")
+      %p.text-muted= t("reports.#{key}.desc")

@@ -1,0 +1,19 @@
+.mb-4.flex.flex-wrap.items-center.justify-between.gap-2
+  %h1= t(".title")
+  = link_to t(".new"), new_event_path, class: "btn" if can?(:create, Event)
+
+= form_with url: events_path, method: :get, class: "mb-4 flex flex-wrap items-end gap-2",
+  data: { controller: "autosubmit", turbo_frame: "results", turbo_action: "advance" } do |f|
+  = hidden_field_tag :tab, @tab if @tab == "past"
+  = f.select :limit, ApplicationController::PAGE_SIZES, { selected: page_limit }, class: "input w-auto",
+    aria: { label: t("common.per_page") }, data: { action: "change->autosubmit#change" }
+  = f.search_field :q, value: params[:q], placeholder: t(".search"), class: "input max-w-xs", autocomplete: "off",
+    data: { action: "input->autosubmit#type" }
+  = multi_select :event_type_id, t(".types"), @event_types.map { |et| [ et.name, et.id ] }, params[:event_type_id]
+  = multi_select :label_ids, t(".labels"), @labels.map { |l| [ l.name, l.id ] }, params[:label_ids]
+  = f.select :match, [ [ t(".match_any"), "any" ], [ t(".match_all"), "all" ] ], { selected: params[:match] }, class: "input max-w-40", data: { action: "change->autosubmit#change" }
+  - if can?(:update, Event)
+    = multi_select :status, t(".status"), Event::STATUSES.map { |s| [ t("events.statuses.#{s}"), s ] }, params[:status]
+
+%turbo-frame#results{data: { turbo_action: "advance" }}
+  = render "results"

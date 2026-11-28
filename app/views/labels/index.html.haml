@@ -1,0 +1,15 @@
+.mb-4.flex.items-center.justify-between.gap-2
+  %h1= t(".title")
+  = link_to t(".new"), new_label_path, class: "btn" if can?(:create, Label)
+
+%table.table
+  %tbody
+    - @labels.each do |label|
+      %tr
+        %td
+          = render "labels/chip", label: label
+        %td.text-right
+          .flex.justify-end.gap-2
+            = link_to t("common.edit"), edit_label_path(label), class: "btn btn-secondary btn-sm" if can?(:update, label)
+            = button_to t("common.delete"), label_path(label), method: :delete, class: "btn btn-danger btn-sm",
+              form: { data: { turbo_confirm: t("common.confirm") } } if can?(:destroy, label)

@@ -1,0 +1,42 @@
+// Theme the third-party widgets (flatpickr, Trix) with the same variables.
+html .flatpickr-calendar {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px rgb(0 0 0 / .25);
+
+  &::before, &::after { display: none; }
+  .flatpickr-months .flatpickr-month,
+  .flatpickr-current-month .flatpickr-monthDropdown-months,
+  span.flatpickr-weekday,
+  .flatpickr-day,
+  .numInputWrapper input,
+  .flatpickr-time input,
+  .flatpickr-time .flatpickr-am-pm {
+    background: transparent;
+    color: var(--text);
+  }
+  .flatpickr-day:hover, .flatpickr-time input:hover, .flatpickr-time .flatpickr-am-pm:hover {
+    background: var(--line);
+  }
+  .flatpickr-day.today { border-color: var(--yellow); }
+  .flatpickr-day.selected {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--on-yellow);
+  }
+  .flatpickr-day.prevMonthDay, .flatpickr-day.nextMonthDay, .flatpickr-day.flatpickr-disabled { color: var(--muted); }
+  .flatpickr-prev-month svg, .flatpickr-next-month svg { fill: var(--text); }
+  .flatpickr-time { border-top-color: var(--line); }
+}
+
+trix-editor {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+trix-toolbar .trix-button { background: var(--surface); border-color: var(--line); }
+trix-toolbar .trix-button--icon::before { filter: var(--icon-filter); }
+trix-toolbar .trix-button-group { border-color: var(--line); }
+trix-toolbar .trix-button.trix-active { background: var(--yellow); }
+trix-toolbar .trix-button.trix-active::before { filter: none; }

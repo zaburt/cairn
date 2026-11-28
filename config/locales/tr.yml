@@ -1,0 +1,260 @@
+tr:
+  app:
+    name: Cairn
+    tagline: Her yürüyüş bir taş bırakır.
+  common:
+    per_page: Sayfa başına satır
+    clear_filters: Filtreleri temizle
+    save: Kaydet
+    delete: Sil
+    back: Geri
+    confirm: Emin misiniz?
+    cancel: Vazgeç
+    edit: Düzenle
+  nav:
+    reports: Raporlar
+    my_events: Etkinliklerim
+    events: Etkinlikler
+    event_types: Etkinlik türleri
+    labels: Etiketler
+    users: Üyeler
+    menu: Menü
+    more: Daha fazla
+    sign_out: Çıkış
+  roles:
+    root: Root
+    manager: Sorumlu
+    member: Üye
+    guest: Misafir
+  auth:
+    invalid_login: Kullanıcı adı veya parola hatalı.
+    not_authorized: Bunu yapmaya yetkiniz yok.
+    must_change_password: Devam etmek için yeni bir parola belirleyin.
+    wrong_current_password: Mevcut parolanız hatalı.
+    password_must_differ: Yeni parola mevcut paroladan farklı olmalı.
+    password_changed: Parola değiştirildi.
+  sessions:
+    new:
+      title: Giriş
+      login: Kullanıcı adı veya e-posta
+      password: Parola
+      remember_me: Beni hatırla
+      submit: Giriş yap
+  passwords:
+    edit:
+      title: Parolayı değiştir
+      current_password: Mevcut parola
+      new_password: Yeni parola
+      confirm_password: Yeni parolayı tekrarla
+      hint: En az %{count} karakter.
+      submit: Parolayı değiştir
+  users:
+    date_formats:
+      dmy: Gün/Ay/Yıl (31/12/2026)
+      mdy: Ay/Gün/Yıl (12/31/2026)
+      ymd: Yıl-Ay-Gün (2026-12-31)
+    themes:
+      auto: Otomatik (cihazı izle)
+      light: Açık
+      dark: Koyu
+    time_formats:
+      24h: 24 saat (14:30)
+      12h: 12 saat (02:30 PM)
+    created: "Kullanıcı oluşturuldu. Geçici parola (bir kez gösterilir): %{password}"
+    updated: Kullanıcı güncellendi.
+    avatar_hint: "Fotoğraf: JPEG, PNG veya WebP, en fazla 5 MB."
+    remove_avatar: Mevcut fotoğrafı kaldır
+    password_reset: "Parola sıfırlandı. Geçici parola (bir kez gösterilir): %{password}"
+    deactivated: Kullanıcı pasifleştirildi.
+    activated: Kullanıcı aktifleştirildi.
+    cannot_deactivate_self: Kendinizi pasifleştiremezsiniz.
+    index:
+      title: Üyeler
+      invite: Kullanıcı davet et
+      search: Ad, kullanıcı adı, e-posta ara
+      roles: Roller
+      any_status: Tüm durumlar
+      active: Aktif
+      inactive: Pasif
+      status: Durum
+    new:
+      title: Kullanıcı davet et
+    edit:
+      title: Kullanıcıyı düzenle
+    show:
+      events: Etkinlikler
+      no_events: Henüz etkinlik yok.
+      change_password: Parolayı değiştir
+      reset_password: Parolayı sıfırla
+      confirm_reset: Parola sıfırlansın mı? Kullanıcının oturumu kapatılır.
+      deactivate: Pasifleştir
+      confirm_deactivate: Bu kullanıcı pasifleştirilsin mi? Oturumu kapatılır.
+      activate: Aktifleştir
+  helpers:
+    submit:
+      create: "%{model} oluştur"
+      update: "%{model} güncelle"
+      submit: "%{model} kaydet"
+  activerecord:
+    models:
+      user: Kullanıcı
+      event: Etkinlik
+      event_type: Etkinlik türü
+      label: Etiket
+    errors:
+      models:
+        user:
+          attributes:
+            avatar:
+              invalid: JPEG, PNG veya WebP görsel olmalı
+              too_big: en fazla 5 MB olmalı
+    attributes:
+      event:
+        name: Ad
+        starts_at: Başlangıç
+        ends_at: Bitiş
+        event_type_id: Tür
+        event_type: Tür
+        status: Durum
+        registration_deadline: Kayıt son tarihi
+        self_registration: Üyeler kendileri kayıt olabilir
+        announcement: Duyuru
+        labels: Etiketler
+        financial_status: Mali durum
+        financial_details: Mali ayrıntılar
+      label:
+        name: Ad
+        color: Yazı rengi
+        background_color: Arka plan rengi
+      event_type:
+        name: Ad
+      user:
+        username: Kullanıcı adı
+        email: E-posta
+        name: Ad soyad
+        phone: Telefon
+        id_number: T.C. kimlik no
+        license_number: Lisans no
+        membership_number: Üyelik no
+        avatar: Fotoğraf
+        role: Rol
+        locale: Dil
+        date_format: Tarih biçimi
+        time_format: Saat biçimi
+        theme: Tema
+  events:
+    created: Etkinlik oluşturuldu.
+    updated: Etkinlik güncellendi.
+    destroyed: Etkinlik silindi.
+    statuses:
+      draft: Taslak
+      published: Yayında
+      cancelled: İptal edildi
+    index:
+      title: Etkinlikler
+      new: Yeni etkinlik
+      upcoming: Yaklaşan
+      past: Geçmiş etkinlikler
+      search: Etkinlik ara
+      types: Türler
+      labels: Etiketler
+      status: Durum
+      match_any: Herhangi bir etiket
+      match_all: Tüm etiketler
+      empty: Etkinlik yok.
+    new:
+      title: Yeni etkinlik
+    edit:
+      title: Etkinliği düzenle
+  event_types:
+    created: Etkinlik türü oluşturuldu.
+    updated: Etkinlik türü güncellendi.
+    destroyed: Etkinlik türü silindi.
+    in_use: Bu tür etkinliklerde kullanılıyor, silinemez.
+    index:
+      title: Etkinlik türleri
+      new: Yeni etkinlik türü
+    new:
+      title: Yeni etkinlik türü
+    edit:
+      title: Etkinlik türünü düzenle
+  labels:
+    created: Etiket oluşturuldu.
+    updated: Etiket güncellendi.
+    destroyed: Etiket silindi.
+    index:
+      title: Etiketler
+      new: Yeni etiket
+    new:
+      title: Yeni etiket
+    edit:
+      title: Etiketi düzenle
+  participations:
+    title: Katılımınız
+    list: Katılımcılar
+    none: Henüz kimse yok.
+    register: Kayıt ol
+    cancel: Kaydı iptal et
+    add: Katılımcı ekle
+    notes: Notlar
+    note_placeholder: Neden (isteğe bağlı)
+    cancel_reason: İptal nedeni
+    registered: Kaydoldunuz.
+    cancelled: Kayıt iptal edildi.
+    updated: Katılım güncellendi.
+    already: Zaten kayıtlısınız.
+    closed: Kayıt kapandı.
+    staff_only: Bu etkinliğin kayıtları organizatörler tarafından yapılır.
+    bulk_apply: Seçililere uygula
+    bulk_choose: Seçilenleri şuna ayarla…
+    bulk_invalid: Önce bir durum seçin.
+    bulk_updated: "%{count} katılım güncellendi."
+    select_all: Tümünü seç
+    find_user: Eklenecek kullanıcıyı ara…
+    no_matches: Eşleşen kullanıcı yok.
+    statuses:
+      registered: Kayıtlı
+      attended: Katıldı
+      cancelled: İptal etti
+      no_show: Gelmedi
+  my_events:
+    index:
+      title: Etkinliklerim
+      empty: Henüz bir yürüyüşe katılmadınız.
+  reports:
+    summary:
+      members: Üye sayısı
+      rows: Satır sayısı
+    csv: CSV
+    empty: Gösterilecek bir şey yok.
+    index:
+      title: Raporlar
+    filters:
+      search: Ara
+      from: Başlangıç
+      to: Bitiş
+      labels: Etiketler
+      member: Üye
+      status: Durum
+    members:
+      title: Üye katılımı
+      desc: Üye bazında katıldı, gelmedi, iptal, katılım oranı ve son katıldığı zaman.
+      rate_hint: "Katılım oranı = katıldı ÷ (katıldı + gelmedi). İptal edenler ve hâlâ kayıtlı olanlar sayılmaz."
+      attended: Katıldı
+      no_show: Gelmedi
+      cancelled: İptal etti
+      registered: Kayıtlı
+      rate: Katılım
+      search: Ad, kullanıcı adı, e-posta ara
+      last_event: Son katıldığı zaman
+      csv_headers: "Üye|Kullanıcı adı|Katıldı|Gelmedi|İptal etti|Kayıtlı|Katılım %|Son etkinlik|Son tarih"
+    events:
+      title: Etkinlik özeti
+      desc: Etkinlik başına kayıtlı, katıldı, gelmedi, iptal ve katılım oranı.
+      date: Tarih
+      status: Durum
+      search: Etkinlik ara
+      held: Yapılan etkinlik
+      average: Ortalama katılım
+      cancelled_events: İptal edilen etkinlik
+      csv_headers: "Etkinlik|Başlangıç|Tür|Durum|Kayıtlı|Katıldı|Gelmedi|İptal etti|Katılım %"
