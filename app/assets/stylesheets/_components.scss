@@ -2,11 +2,15 @@
 
 .card {
   margin-bottom: .75rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-line);
   border-radius: $radius-card;
-  background: var(--surface);
+  background: var(--glass-card);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(12px);
   padding: .875rem 1rem;
 }
+// Raised so the multi-select panels open above the cards that follow.
+.card.filter-bar { position: relative; z-index: 3; }
 .card-event { border-left: 4px solid var(--yellow); }
 
 // Event list rows: status shown by stripe, icon and chip.
@@ -126,6 +130,11 @@ a.card {
 
 .table {
   width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: $radius-card;
+  background: var(--glass-card);
+  backdrop-filter: blur(12px);
 
   th {
     border-bottom: 1px solid var(--line);
@@ -141,6 +150,7 @@ a.card {
   .num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 .table-scroll { overflow-x: auto; }
+.card .table { background: none; backdrop-filter: none; }
 
 .hero {
   margin-bottom: 1rem;

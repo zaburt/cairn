@@ -17,6 +17,20 @@
   %body{class: content_for(:body_class)}
     - if authenticated?
       .shell{data: { controller: "menu", menu_open_class: "menu-open" }}
+        .scene{"aria-hidden": "true"}
+          .scene-cloud.cloud-1
+          .scene-cloud.cloud-2
+          .scene-cloud.cloud-3
+          .scene-stars
+          %i.scene-star.star-1
+          %i.scene-star.star-2
+          %i.scene-star.star-3
+          %i.scene-star.star-4
+          .scene-mist
+          %svg.scene-ridges{viewBox: "0 0 400 100", preserveAspectRatio: "none"}
+            %path{d: "M0 100V55L60 25 110 55 180 10 250 60 320 20 400 55V100Z", fill: "var(--ridge-1)"}
+            %path{d: "M0 100V70L80 35 140 70 220 40 300 75 360 50 400 70V100Z", fill: "var(--ridge-2)"}
+            %path{d: "M0 100V85L50 62 100 85 170 58 240 88 330 62 400 88V100Z", fill: "var(--ridge-3)"}
         %aside.sidebar#sidebar
           = link_to root_path, class: "brand" do
             = image_tag "cairn.svg", alt: "", size: "28x28"

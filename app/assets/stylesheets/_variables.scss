@@ -7,10 +7,9 @@
   --paper: #eef0f3;
   --surface: #ffffff;
   --line: #e0e3e8;
-  --text: #1b1d21;
-  --muted: #6b7078;
-  --header: #15171a;
-  --on-header: #c9ccd1;
+  --text: #10243a;
+  --muted: #4a6178;
+  --on-header: #f6fff9;
   --btn-bg: #15171a;
   --btn-text: #ffc400;
   --btn-hover: #2a2d33;
@@ -25,6 +24,20 @@
   --hero-bg: #15171a;
   --hero-meta: #c9ccd1;
   --icon-filter: none;
+  // Scene: day sky with green ridges, frosted green menu, translucent cards.
+  --sky: linear-gradient(#59b3f5 0%, #aee0ff 60%, #fff0c4 100%);
+  --ridge-1: #27695d;
+  --ridge-2: #234538;
+  --ridge-3: #1b2a24;
+  --mist: linear-gradient(transparent, rgba(255, 255, 255, .6), transparent);
+  --scene-clouds: 1;
+  --scene-stars: 0;
+  --nav-glass: rgba(18, 84, 52, .5);
+  --nav-glass-strong: rgba(12, 56, 34, .94);
+  --nav-line: rgba(255, 255, 255, .35);
+  --glass-card: rgba(255, 255, 255, .72);
+  --glass-line: #ffffff;
+  --glass-shadow: 0 6px 18px rgba(16, 60, 110, .14);
 }
 
 @mixin dark-theme {
@@ -36,8 +49,7 @@
   --line: #2b3441;
   --text: #e3e8ef;
   --muted: #93a0b2;
-  --header: #0b0e13;
-  --on-header: #c3cbd8;
+  --on-header: #f1ecff;
   --btn-bg: #ffc400;
   --btn-text: #111111;
   --btn-hover: #e0a800;
@@ -52,6 +64,19 @@
   --hero-bg: #0b0e13;
   --hero-meta: #9aa6b8;
   --icon-filter: invert(1);
+  --sky: linear-gradient(#141733 0%, #3b2a5a 55%, #8a4a4a 100%);
+  --ridge-1: #3a2a5a;
+  --ridge-2: #1f1a33;
+  --ridge-3: #0d0b14;
+  --mist: linear-gradient(transparent, rgba(200, 160, 230, .3), transparent);
+  --scene-clouds: 0;
+  --scene-stars: 1;
+  --nav-glass: rgba(10, 8, 22, .42);
+  --nav-glass-strong: rgba(10, 8, 22, .92);
+  --nav-line: rgba(255, 255, 255, .16);
+  --glass-card: rgba(15, 12, 28, .55);
+  --glass-line: rgba(255, 255, 255, .16);
+  --glass-shadow: none;
   color-scheme: dark;
 }
 
