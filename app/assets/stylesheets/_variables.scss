@@ -38,6 +38,9 @@
   --glass-card: rgba(255, 255, 255, .72);
   --glass-line: #ffffff;
   --glass-shadow: 0 6px 18px rgba(16, 60, 110, .14);
+  --card-published: #cfe8d3;
+  --card-draft: #dde2e9;
+  --card-cancelled: #f2cdca;
 }
 
 @mixin dark-theme {
@@ -77,6 +80,9 @@
   --glass-card: rgba(15, 12, 28, .55);
   --glass-line: rgba(255, 255, 255, .16);
   --glass-shadow: none;
+  --card-published: #12281a;
+  --card-draft: #1d2230;
+  --card-cancelled: #30161a;
   color-scheme: dark;
 }
 

@@ -33,11 +33,12 @@ a.card.event-row {
     b { display: block; font-size: 2rem; }
     i { font-size: .8rem; font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
   }
-  &.event-published { border-left-color: var(--ok); }
-  &.event-draft { border-left-color: var(--muted); .date-tile { background: var(--muted); color: var(--paper); } }
+  &.event-published { border-left-color: var(--ok); background: var(--card-published); backdrop-filter: none; }
+  &.event-draft { border-left-color: var(--muted); background: var(--card-draft); backdrop-filter: none; .date-tile { background: var(--muted); color: var(--paper); } }
   &.event-cancelled {
-    opacity: .7;
     border-left-color: var(--danger);
+    background: var(--card-cancelled);
+    backdrop-filter: none;
     .date-tile { background: var(--danger); color: var(--paper); }
     .event-name { text-decoration: line-through; }
     .chip-cancelled { background: var(--tint-danger); color: var(--danger); }
