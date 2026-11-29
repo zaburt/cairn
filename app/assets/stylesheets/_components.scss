@@ -13,34 +13,40 @@
 .card.filter-bar { position: relative; z-index: 3; }
 .card-event { border-left: 4px solid var(--yellow); }
 
+// Date tile on event rows and the event page; its status colour comes from the .event-<status> ancestor.
+.date-tile {
+  flex: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  background: var(--btn-bg);
+  width: 4.5rem;
+  padding: .55rem 0;
+  text-align: center;
+  line-height: 1.1;
+  color: var(--btn-text);
+  b { display: block; font-size: 2rem; }
+  i { font-size: .8rem; font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
+}
+.date-tile-lg { width: 6rem; padding: .8rem 0; border-radius: 16px; b { font-size: 3rem; } i { font-size: 1rem; } }
+.event-draft .date-tile { background: var(--muted); color: var(--paper); }
+.event-cancelled .date-tile { background: var(--danger); color: var(--paper); }
+.event-head { display: flex; align-items: center; gap: 1.25rem; }
+
 // Event list rows: status shown by stripe, date tile colour and chip.
 a.card.event-row {
   display: flex;
   align-items: center;
   gap: .75rem;
   border-left: 5px solid var(--line);
+  position: relative;
   .event-body { min-width: 0; }
-  .date-tile {
-    flex: none;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
-    background: var(--btn-bg);
-    width: 4.5rem;
-    padding: .55rem 0;
-    text-align: center;
-    line-height: 1.1;
-    color: var(--btn-text);
-    b { display: block; font-size: 2rem; }
-    i { font-size: .8rem; font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
-  }
   &.event-published { border-left-color: var(--ok); --bg-row: var(--card-published); background: var(--card-published); backdrop-filter: none; }
-  &.event-draft { border-left-color: var(--muted); --bg-row: var(--card-draft); background: var(--card-draft); backdrop-filter: none; .date-tile { background: var(--muted); color: var(--paper); } }
+  &.event-draft { border-left-color: var(--muted); --bg-row: var(--card-draft); background: var(--card-draft); backdrop-filter: none; }
   &.event-cancelled {
     border-left-color: var(--danger);
     --bg-row: var(--card-cancelled);
     background: var(--card-cancelled);
     backdrop-filter: none;
-    .date-tile { background: var(--danger); color: var(--paper); }
     .event-name { text-decoration: line-through; }
     .chip-cancelled { background: var(--tint-danger); color: var(--danger); }
   }

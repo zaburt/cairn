@@ -35,6 +35,15 @@ module ApplicationHelper
                                                                class: classes, loading: 'lazy'
   end
 
+  # The view-transition name pairs the tile on the event list with the one on the event page.
+  def date_tile(event, large: false)
+    start = event.starts_at.in_time_zone
+    tag.span class: [ 'date-tile', ('date-tile-lg' if large) ], style: "view-transition-name: event-#{event.id}",
+             aria: { hidden: true } do
+      safe_join([ tag.b(start.day), tag.i(l(start.to_date, format: '%b')) ])
+    end
+  end
+
   def status_chip(event)
     tag.span t("events.statuses.#{event.status}"), class: "chip chip-#{event.status}"
   end

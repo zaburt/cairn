@@ -28,3 +28,10 @@ button, input, select, textarea {
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 textarea { resize: vertical; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--yellow-dark); }
+
+// View transitions: event tiles morph between the list and the event page; theme changes sweep in a circle.
+::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-group(root) { animation-duration: .25s; }
+.theme-reveal::view-transition-old(root), .theme-reveal::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-reveal::view-transition-old(root) { z-index: 1; }
+.theme-reveal::view-transition-new(root) { z-index: 2; }

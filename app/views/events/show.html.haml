@@ -1,15 +1,19 @@
-.card.card-event
-  .flex.flex-wrap.items-center.gap-2
-    %h1= @event.name
-    %span.chip.chip-type= @event.event_type.name
-    = status_chip(@event)
-  %p.text-muted= event_dates(@event)
-  - if @event.registration_deadline
-    %p.text-muted
-      #{Event.human_attribute_name(:registration_deadline)}: #{fmt_time(@event.registration_deadline)}
-  .mt-2.flex.flex-wrap.gap-1
-    - @event.labels.each do |label|
-      = render "labels/chip", label: label
+.card.card-event{class: "event-#{@event.status}"}
+  .event-head
+    = date_tile(@event, large: true)
+    %div
+      .flex.flex-wrap.items-center.gap-2
+        %h1= @event.name
+        %span.chip.chip-type= @event.event_type.name
+        = status_chip(@event)
+      %p.text-muted= event_dates(@event)
+      - if @event.registration_deadline
+        %p.text-muted
+          #{Event.human_attribute_name(:registration_deadline)}: #{fmt_time(@event.registration_deadline)}
+      .mt-2.flex.flex-wrap.gap-1
+        - @event.labels.each do |label|
+          = render "labels/chip", label: label
+
 
   .rich-text.mt-4= @event.announcement
 
