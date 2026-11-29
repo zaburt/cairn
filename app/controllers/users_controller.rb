@@ -19,8 +19,9 @@ class UsersController < ApplicationController
 
   def show
     return unless can?(:view_private, @user)
-    @participations = @user.event_participations.includes(event: %i[event_type labels])
+    @participations = @user.event_participations.includes(event: [ :event_type, :labels, { event_participations: :user } ])
                            .joins(:event).order('events.starts_at DESC')
+    @stones = @user.event_participations.attended.count
   end
 
   def new

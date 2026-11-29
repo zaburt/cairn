@@ -4,7 +4,7 @@ class EventsController < ApplicationController
   load_and_authorize_resource
 
   def index
-    scope = @events.includes(:event_type, :labels)
+    scope = @events.includes(:event_type, :labels, event_participations: :user)
     @tab = params[:tab] == 'past' ? 'past' : 'upcoming'
     scope = @tab == 'past' ? scope.past : scope.upcoming
     scope = scope.of_type(params[:event_type_id]).search(params[:q]).with_labels(params[:label_ids], params[:match])

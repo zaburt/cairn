@@ -4,3 +4,12 @@
     = link_to path, class: "card block" do
       %h2.font-bold.mt-0= t("reports.#{key}.title")
       %p.text-muted= t("reports.#{key}.desc")
+
+%h2.mt-6= t(".monthly")
+- peak = [ @monthly.map(&:last).max, 1 ].max
+.card
+  .bars
+    - @monthly.each do |month, count|
+      .bar{style: "height: #{(count * 100.0 / peak).round}%", title: count}
+        %span.bar-value= count
+        %span.bar-label= l(month, format: "%b")

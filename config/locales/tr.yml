@@ -88,6 +88,11 @@ tr:
     show:
       events: Etkinlikler
       no_events: Henüz etkinlik yok.
+      stones: "%{count} taş"
+      stones_hint: Katıldığın her yürüyüş için bir taş.
+      badges:
+        first_hike: İlk yürüyüş
+        ten_events: 10 etkinlik
       change_password: Parolayı değiştir
       reset_password: Parolayı sıfırla
       confirm_reset: Parola sıfırlansın mı? Kullanıcının oturumu kapatılır.
@@ -150,6 +155,7 @@ tr:
     created: Etkinlik oluşturuldu.
     updated: Etkinlik güncellendi.
     destroyed: Etkinlik silindi.
+    joined: "%{count} katılımcı"
     statuses:
       draft: Taslak
       published: Yayında
@@ -233,6 +239,7 @@ tr:
     empty: Gösterilecek bir şey yok.
     index:
       title: Raporlar
+      monthly: Aylık etkinlikler
     filters:
       search: Ara
       from: Başlangıç

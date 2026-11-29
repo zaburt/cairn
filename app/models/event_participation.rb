@@ -17,6 +17,10 @@ class EventParticipation < ApplicationRecord
   scope :attended, -> { where(status: 'attended') }
   scope :joined, -> { where(status: %w[registered attended]) }
 
+  def joined?
+    registered? || attended?
+  end
+
   def cancel!(note: nil)
     update!(status: 'cancelled', cancelled_at: Time.current, cancellation_note: note.presence)
   end

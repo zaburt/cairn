@@ -4,6 +4,10 @@ class ReportsController < ApplicationController
   before_action :load_filter_options
 
   def index
+    first = 5.months.ago.beginning_of_month
+    counts = Event.where(status: 'published', starts_at: first..Time.current.end_of_month)
+                  .pluck(:starts_at).map { |t| t.in_time_zone.beginning_of_month.to_date }.tally
+    @monthly = (0..5).map { |i| (first + i.months).to_date.then { |d| [ d, counts.fetch(d, 0) ] } }
   end
 
   def members

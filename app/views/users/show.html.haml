@@ -29,6 +29,15 @@
           = button_to t(".activate"), activate_user_path(@user), class: "btn btn-secondary"
 
 - if @participations
+  .card.mt-4.max-w-lg
+    %h2.mt-0= t(".stones", count: @stones)
+    .stones
+      - [ @stones, 8 ].min.times do |i|
+        %i.stone{style: "width: #{3.2 - i * 0.28}rem"}
+    %p.text-muted.text-sm.mt-2= t(".stones_hint")
+    .badges
+      - { first_hike: 1, ten_events: 10 }.each do |key, need|
+        %span.badge{class: ("badge-off" if @stones < need)}= t(".badges.#{key}")
   %h2.mt-6.mb-3= t(".events")
   - if @participations.empty?
     %p.text-muted= t(".no_events")

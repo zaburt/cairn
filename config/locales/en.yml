@@ -92,6 +92,11 @@ en:
       activate: Activate
       events: Events
       no_events: No events yet.
+      stones: "%{count} stones"
+      stones_hint: One stone for every hike attended.
+      badges:
+        first_hike: First hike
+        ten_events: 10 events
   activerecord:
     errors:
       models:
@@ -138,6 +143,7 @@ en:
     created: Event created.
     updated: Event updated.
     destroyed: Event deleted.
+    joined: "%{count} joined"
     statuses:
       draft: Draft
       published: Published
@@ -221,6 +227,7 @@ en:
     empty: Nothing to show.
     index:
       title: Reports
+      monthly: Events per month
     filters:
       search: Search
       from: From

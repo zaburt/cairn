@@ -40,6 +40,11 @@ class Event < ApplicationRecord
     end
   }
 
+  # Uses the loaded association so lists can preload participations once.
+  def joined_participations
+    event_participations.select(&:joined?)
+  end
+
   def past?
     (ends_at || starts_at) < Time.current
   end

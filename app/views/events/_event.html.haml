@@ -14,3 +14,8 @@
     .mt-1.flex.flex-wrap.gap-1
       - event.labels.each do |label|
         = render "labels/chip", label: label
+  - joined = event.joined_participations
+  .joined
+    - joined.first(4).each do |p|
+      = avatar_for(p.user, :sm)
+    %small= t("events.joined", count: joined.size)

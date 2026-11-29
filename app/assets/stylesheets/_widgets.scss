@@ -1,9 +1,12 @@
+@use "variables" as *;
+
 // Theme the third-party widgets (flatpickr, Trix) with the same variables.
 html .flatpickr-calendar {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--line);
-  box-shadow: 0 4px 16px rgb(0 0 0 / .25);
+  border-radius: $radius-card;
+  box-shadow: 0 12px 30px rgb(0 0 0 / .35);
 
   &::before, &::after { display: none; }
   .flatpickr-months .flatpickr-month,
@@ -31,6 +34,7 @@ html .flatpickr-calendar {
 }
 
 trix-editor {
+  border-radius: $radius-input;
   background: var(--surface);
   border-color: var(--line);
   color: var(--text);
