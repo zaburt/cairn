@@ -3,6 +3,13 @@
 Cairn tracks hikers, the events they join and how often they show up. It is built for
 hiking and outdoor clubs.
 
+## The name
+
+A cairn is a stack of stones that hikers build to mark a trail. The word comes from
+Scottish Gaelic *càrn*, "heap of stones". On open mountain terrain, where the path is
+hard to see, cairns show the way. Each hiker who passes may add a stone, so the pile
+also records everyone who has been there. The app does the same for a club: it marks
+the trail with events, and keeps a record of who joined them.
 
 ## Setup
 
