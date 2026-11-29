@@ -1,4 +1,6 @@
 tr:
+  date:
+    abbr_month_names: [~, Oca, Şub, Mar, Nis, May, Haz, Tem, Ağu, Eyl, Eki, Kas, Ara]
   app:
     name: Cairn
     tagline: Her yürüyüş bir taş bırakır.
