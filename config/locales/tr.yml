@@ -127,6 +127,7 @@ tr:
         status: Durum
         registration_deadline: Kayıt son tarihi
         self_registration: Üyeler kendileri kayıt olabilir
+        stops_text: Biniş durakları
         announcement: Duyuru
         labels: Etiketler
         financial_status: Mali durum
@@ -156,6 +157,7 @@ tr:
     updated: Etkinlik güncellendi.
     destroyed: Etkinlik silindi.
     joined: "%{count} katılımcı"
+    stops_hint: Her satıra bir durak. Etkinliğin durağı yoksa boş bırakın.
     statuses:
       draft: Taslak
       published: Yayında
@@ -223,6 +225,11 @@ tr:
     select_all: Tümünü seç
     find_user: Eklenecek kullanıcıyı ara…
     no_matches: Eşleşen kullanıcı yok.
+    stop: Biniş durağı
+    choose_stop: Biniş durağınızı seçin
+    change_stop: Durağı değiştir
+    no_stop: Durak yok
+    stop_required: Bir biniş durağı seçin.
     new_person: Listede yok mu? Yeni kişi ekle
     person_added: "%{name} eklendi ve kaydedildi."
     statuses:

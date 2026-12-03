@@ -52,6 +52,47 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'member must pick one of the event stops when the event has stops' do
+    stop = events(:upcoming).stops.create!(name: 'Kızılay')
+    other = events(:past).stops.create!(name: 'Elsewhere')
+    sign_in_as users(:other_member)
+    assert_no_difference 'EventParticipation.count' do
+      post event_participations_path(events(:upcoming))
+      post event_participations_path(events(:upcoming)), params: { stop_id: other.id }
+    end
+    post event_participations_path(events(:upcoming)), params: { stop_id: stop.id }
+    assert_equal stop, EventParticipation.find_by!(user: users(:other_member), event: events(:upcoming)).stop
+  end
+
+  test 'event page shows stop pickers to members and staff' do
+    events(:upcoming).stops.create!(name: 'Kızılay')
+    events(:upcoming).update!(self_registration: true)
+    sign_in_as users(:other_member)
+    get event_path(events(:upcoming))
+    assert_select 'select[name=stop_id] option', text: 'Kızılay'
+    sign_in_as users(:manager)
+    get event_path(events(:upcoming))
+    assert_select 'select[name="event_participation[event_stop_id]"]'
+    get edit_event_path(events(:upcoming))
+    assert_select 'textarea[name="event[stops_text]"]', text: /Kızılay/
+  end
+
+  test 'member changes own stop, staff can clear it' do
+    a = events(:upcoming).stops.create!(name: 'A')
+    b = events(:upcoming).stops.create!(name: 'B')
+    p = event_participations(:member_upcoming)
+    p.update!(stop: a)
+    sign_in_as users(:member)
+    patch stop_participation_path(p), params: { stop_id: b.id }
+    assert_equal b, p.reload.stop
+    patch stop_participation_path(p), params: { stop_id: '' }
+    assert_equal b, p.reload.stop
+
+    sign_in_as users(:manager)
+    patch participation_path(p), params: { event_participation: { event_stop_id: '' } }
+    assert_nil p.reload.stop
+  end
+
   def participation(key) = event_participations(key).reload
 
   test 'registration closed after the deadline, past, draft and cancelled events' do

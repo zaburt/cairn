@@ -23,6 +23,10 @@
         = f.label :registration_deadline, class: "field"
         = datetime_picker f, :registration_deadline
 
+    = f.label :stops_text, class: "field mt-4"
+    = f.text_area :stops_text, rows: 3, class: "input"
+    %p.text-sm.text-muted= t("events.stops_hint")
+
     %label.mt-4.flex.items-center.gap-2
       = f.check_box :self_registration
       = Event.human_attribute_name(:self_registration)

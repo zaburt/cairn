@@ -6,6 +6,7 @@ class Event < ApplicationRecord
   has_and_belongs_to_many :labels
   has_many :event_participations, dependent: :destroy
   has_many :participants, through: :event_participations, source: :user
+  has_many :stops, -> { order(:position, :id) }, class_name: 'EventStop', dependent: :destroy, inverse_of: :event, autosave: true
   has_rich_text :announcement
 
   normalizes :name, with: ->(v) { v.strip }
@@ -44,6 +45,20 @@ class Event < ApplicationRecord
   # Uses the loaded association so lists can preload participations once.
   def joined_participations
     event_participations.select(&:joined?)
+  end
+
+  def stops_text
+    stops.map(&:name).join("\n")
+  end
+
+  # One stop per line. Existing stops are kept by name so participants stay linked to them.
+  def stops_text=(text)
+    names = text.to_s.lines.map(&:strip).compact_blank.uniq
+    stops.each { |stop| stop.mark_for_destruction unless names.include?(stop.name) }
+    names.each_with_index do |name, i|
+      stop = stops.find { |s| s.name == name && !s.marked_for_destruction? } || stops.build(name: name)
+      stop.position = i
+    end
   end
 
   def past?

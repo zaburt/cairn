@@ -1,6 +1,6 @@
 class EventParticipationsController < ApplicationController
   before_action :set_event, only: %i[ create person candidates bulk ]
-  before_action :set_participation, only: %i[ update cancel ]
+  before_action :set_participation, only: %i[ update cancel stop ]
 
   # Members and guests register themselves while registration is open;
   # managers and root users can add any active user at any time.
@@ -10,6 +10,10 @@ class EventParticipationsController < ApplicationController
     authorize! :create, participation
     return redirect_to @event, alert: t('participations.closed') unless staff? || @event.registration_open?
 
+    stop = @event.stops.find_by(id: params[:stop_id])
+    return redirect_to @event, alert: t('participations.stop_required') if stop.nil? && @event.stops.any? && !staff?
+
+    participation.stop = stop
     if participation.new_record?
       participation.save!
     elsif participation.cancelled?
@@ -23,7 +27,7 @@ class EventParticipationsController < ApplicationController
   def update
     authorize! :update, @participation
     @participation.apply_status(params.dig(:event_participation, :status)) if params.dig(:event_participation, :status).present?
-    @participation.assign_attributes(params.require(:event_participation).permit(:notes, :cancellation_note))
+    @participation.assign_attributes(params.require(:event_participation).permit(:notes, :cancellation_note, :event_stop_id))
     @participation.save!
     # Inline edits from a row's Turbo Frame update in place, so no flash message is left behind.
     if request.headers['Turbo-Frame'].present?
@@ -31,6 +35,19 @@ class EventParticipationsController < ApplicationController
     else
       redirect_to @participation.event, notice: t('participations.updated')
     end
+  end
+
+  # Members change their own boarding stop until the deadline; staff can always.
+  def stop
+    authorize! :cancel, @participation
+    event = @participation.event
+    return redirect_to event, alert: t('participations.closed') unless staff? || event.before_deadline?
+
+    stop = event.stops.find_by(id: params[:stop_id])
+    return redirect_to event, alert: t('participations.stop_required') if stop.nil? && event.stops.any? && !staff?
+
+    @participation.update!(stop: stop)
+    redirect_to event, notice: t('participations.updated')
   end
 
   # Staff only: creates someone who has no record yet (a guest who cannot sign in until a

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_030001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -63,10 +63,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_030001) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "event_stop_id"
     t.index ["event_id", "user_id"], name: "index_event_participations_on_event_id_and_user_id", unique: true
     t.index ["event_id"], name: "index_event_participations_on_event_id"
+    t.index ["event_stop_id"], name: "index_event_participations_on_event_stop_id"
     t.index ["status"], name: "index_event_participations_on_status"
     t.index ["user_id"], name: "index_event_participations_on_user_id"
+  end
+
+  create_table "event_stops", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_stops_on_event_id"
   end
 
   create_table "event_types", force: :cascade do |t|
@@ -146,8 +157,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_030001) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "event_participations", "event_stops", on_delete: :nullify
   add_foreign_key "event_participations", "events"
   add_foreign_key "event_participations", "users"
+  add_foreign_key "event_stops", "events"
   add_foreign_key "events", "event_types"
   add_foreign_key "events", "users", column: "created_by_id"
   add_foreign_key "labels", "users"

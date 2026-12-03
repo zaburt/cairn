@@ -25,7 +25,10 @@ Rails.application.routes.draw do
     end
   end
   resources :participations, controller: 'event_participations', only: :update do
-    post :cancel, on: :member
+    member do
+      post :cancel
+      patch :stop
+    end
   end
   resources :reports, only: :index do
     collection do

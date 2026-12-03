@@ -25,6 +25,16 @@ class EventTest < ActiveSupport::TestCase
     assert_equal custom, e.registration_deadline
   end
 
+  test 'stops_text keeps existing stops by name, adds new ones and drops removed ones' do
+    e = events(:upcoming)
+    e.update!(stops_text: "Kızılay\nBatıkent\n\n Kızılay ")
+    assert_equal %w[Kızılay Batıkent], e.reload.stops.map(&:name)
+    kizilay = e.stops.first
+    e.update!(stops_text: "Batıkent\nÇayyolu")
+    assert_equal %w[Batıkent Çayyolu], e.reload.stops.map(&:name)
+    assert_not EventStop.exists?(kizilay.id)
+  end
+
   test 'completed is derived from a published event being over' do
     assert_equal 'completed', events(:past).display_status
     assert_equal 'published', events(:upcoming).display_status

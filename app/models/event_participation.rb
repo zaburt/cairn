@@ -3,10 +3,13 @@ class EventParticipation < ApplicationRecord
 
   belongs_to :event
   belongs_to :user
+  belongs_to :stop, class_name: 'EventStop', foreign_key: :event_stop_id, optional: true
 
   validates :status, inclusion: { in: STATUSES }
   validates :user_id, uniqueness: { scope: :event_id }
   validates :registered_at, presence: true
+
+  validate :stop_belongs_to_event
 
   before_validation { self.registered_at ||= Time.current }
 
@@ -37,4 +40,9 @@ class EventParticipation < ApplicationRecord
     self.cancelled_at = new_status == 'cancelled' ? (cancelled_at || Time.current) : nil
     self.cancellation_note = nil unless new_status == 'cancelled'
   end
+
+  private
+    def stop_belongs_to_event
+      errors.add(:stop, :invalid) if stop && stop.event_id != event_id
+    end
 end
