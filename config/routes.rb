@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     resources :participations, controller: 'event_participations', only: :create do
       collection do
         get :candidates
+        post :person
         patch :bulk
       end
     end

@@ -41,6 +41,7 @@
   --card-published: #cfe8d3;
   --card-draft: #dde2e9;
   --card-cancelled: #f2cdca;
+  --card-completed: #e3e0d6;
 }
 
 @mixin dark-theme {
@@ -83,6 +84,7 @@
   --card-published: #12281a;
   --card-draft: #1d2230;
   --card-cancelled: #30161a;
+  --card-completed: #1b1f1d;
   color-scheme: dark;
 }
 

@@ -26,6 +26,32 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'cancelled', participation(:guest_upcoming).status
   end
 
+  test 'staff adds a brand new person who cannot sign in yet' do
+    sign_in_as users(:manager)
+    assert_difference [ 'User.count', 'EventParticipation.count' ], 1 do
+      post person_event_participations_path(events(:upcoming)),
+           params: { person: { name: 'Ayşe Yılmaz', phone: '0532 000 00 00', id_number: '' } }
+    end
+    user = User.find_by!(name: 'Ayşe Yılmaz')
+    assert user.guest?
+    assert_equal 'ayse-yilmaz', user.login
+    assert_nil User.authenticate_login(user.login, '')
+    assert EventParticipation.exists?(user: user, event: events(:upcoming))
+  end
+
+  test 'invalid new person creates nothing and members cannot use it' do
+    sign_in_as users(:manager)
+    assert_no_difference [ 'User.count', 'EventParticipation.count' ] do
+      post person_event_participations_path(events(:upcoming)), params: { person: { name: 'Bad', id_number: '123' } }
+    end
+    assert flash[:alert].present?
+
+    sign_in_as users(:member)
+    assert_no_difference 'User.count' do
+      post person_event_participations_path(events(:upcoming)), params: { person: { name: 'Nope' } }
+    end
+  end
+
   def participation(key) = event_participations(key).reload
 
   test 'registration closed after the deadline, past, draft and cancelled events' do

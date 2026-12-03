@@ -1,5 +1,5 @@
 class EventParticipationsController < ApplicationController
-  before_action :set_event, only: %i[ create candidates bulk ]
+  before_action :set_event, only: %i[ create person candidates bulk ]
   before_action :set_participation, only: %i[ update cancel ]
 
   # Members and guests register themselves while registration is open;
@@ -30,6 +30,24 @@ class EventParticipationsController < ApplicationController
       redirect_to @participation.event
     else
       redirect_to @participation.event, notice: t('participations.updated')
+    end
+  end
+
+  # Staff only: creates someone who has no record yet (a guest who cannot sign in until a
+  # password is set) and registers them for the event.
+  def person
+    authorize! :update, EventParticipation
+    attrs = params.require(:person).permit(:name, :phone, :id_number)
+    user = User.new(attrs.merge(role: 'guest', login: User.unique_login_for(attrs[:name]),
+                                password: SecureRandom.base64(24), must_change_password: true))
+    authorize! :create, user
+    saved = User.transaction do
+      user.save && @event.event_participations.create!(user: user)
+    end
+    if saved
+      redirect_to @event, notice: t('participations.person_added', name: user.name)
+    else
+      redirect_to @event, alert: user.errors.full_messages.to_sentence
     end
   end
 

@@ -13,6 +13,7 @@ class Event < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validate :ends_after_start
   validate :deadline_before_start
+  before_validation :default_registration_deadline
 
   STATUSES.each do |s|
     define_method(:"#{s}?") { status == s }
@@ -49,6 +50,15 @@ class Event < ApplicationRecord
     (ends_at || starts_at) < Time.current
   end
 
+  # Completed is derived from the dates, never stored.
+  def completed?
+    published? && past?
+  end
+
+  def display_status
+    completed? ? 'completed' : status
+  end
+
   # Members and guests can sign up or cancel until the deadline (or the start, without one).
   def before_deadline?
     published? && Time.current < (registration_deadline || starts_at)
@@ -60,6 +70,17 @@ class Event < ApplicationRecord
   end
 
   private
+    # A blank deadline follows the start time; a deadline that sat at the old start moves with it.
+    def default_registration_deadline
+      return unless starts_at
+
+      if registration_deadline.blank?
+        self.registration_deadline = starts_at if new_record?
+      elsif starts_at_changed? && !new_record? && registration_deadline == starts_at_was
+        self.registration_deadline = starts_at
+      end
+    end
+
     def ends_after_start
       errors.add(:ends_at, :invalid) if ends_at && starts_at && ends_at < starts_at
     end

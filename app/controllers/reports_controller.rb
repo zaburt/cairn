@@ -34,7 +34,7 @@ class ReportsController < ApplicationController
       format.html
       format.csv do
         rows = @rows.map do |e|
-          [ e.name, fmt_time(e.starts_at), e.event_type.name, t("events.statuses.#{e.status}"), e.registered_count,
+          [ e.name, fmt_time(e.starts_at), e.event_type.name, t("events.statuses.#{e.display_status}"), e.registered_count,
             e.attended_count, e.no_show_count, e.cancelled_count, e.attendance_rate && (e.attendance_rate * 100).round ]
         end
         send_csv 'events', t('reports.events.csv_headers').split('|'), rows

@@ -160,6 +160,7 @@ tr:
       draft: Taslak
       published: Yayında
       cancelled: İptal edildi
+      completed: Tamamlandı
     index:
       title: Etkinlikler
       new: Yeni etkinlik
@@ -222,6 +223,8 @@ tr:
     select_all: Tümünü seç
     find_user: Eklenecek kullanıcıyı ara…
     no_matches: Eşleşen kullanıcı yok.
+    new_person: Listede yok mu? Yeni kişi ekle
+    person_added: "%{name} eklendi ve kaydedildi."
     statuses:
       registered: Kayıtlı
       attended: Katıldı

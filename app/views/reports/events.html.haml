@@ -35,7 +35,7 @@
               %td.nowrap= fmt_time(e.starts_at)
               %td= e.event_type.name
               %td
-                %span.chip{class: "chip-#{e.status}"}= t("events.statuses.#{e.status}")
+                %span.chip{class: "chip-#{e.display_status}"}= t("events.statuses.#{e.display_status}")
               %td.num{class: ("zero" if e.registered_count.zero?)}= e.registered_count
               %td.num{class: ("zero" if e.attended_count.zero?)}= e.attended_count
               %td.num{class: ("zero" if e.no_show_count.zero?)}= e.no_show_count

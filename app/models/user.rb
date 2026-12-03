@@ -69,6 +69,15 @@ class User < ApplicationRecord
     end
   end
 
+  # A unique login for people created without one, e.g. "ayse-demir" or "ayse-demir-2".
+  def self.unique_login_for(name)
+    base = name.to_s.parameterize.presence || 'guest'
+    candidate = base
+    suffix = 1
+    candidate = "#{base}-#{suffix += 1}" while where('lower(login) = ?', candidate).exists?
+    candidate
+  end
+
   def self.valid_tckn?(value)
     return false unless value.to_s.match?(/\A[1-9]\d{10}\z/)
     d = value.chars.map(&:to_i)

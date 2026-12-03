@@ -45,7 +45,7 @@ module ApplicationHelper
   end
 
   def status_chip(event)
-    tag.span t("events.statuses.#{event.status}"), class: "chip chip-#{event.status}"
+    tag.span t("events.statuses.#{event.display_status}"), class: "chip chip-#{event.display_status}"
   end
 
   ICONS = {

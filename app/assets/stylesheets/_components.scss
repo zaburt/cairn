@@ -28,7 +28,7 @@
   i { font-size: .8rem; font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
 }
 .date-tile-lg { width: 6rem; padding: .8rem 0; border-radius: 16px; b { font-size: 3rem; } i { font-size: 1rem; } }
-.event-draft .date-tile { background: var(--muted); color: var(--paper); }
+.event-draft .date-tile, .event-completed .date-tile { background: var(--muted); color: var(--paper); }
 .event-cancelled .date-tile { background: var(--danger); color: var(--paper); }
 .event-head { display: flex; align-items: center; gap: 1.25rem; }
 
@@ -42,6 +42,7 @@ a.card.event-row {
   .event-body { min-width: 0; }
   &.event-published { border-left-color: var(--ok); --bg-row: var(--card-published); background: var(--card-published); backdrop-filter: none; }
   &.event-draft { border-left-color: var(--muted); --bg-row: var(--card-draft); background: var(--card-draft); backdrop-filter: none; }
+  &.event-completed { border-left-color: var(--muted); --bg-row: var(--card-completed); background: var(--card-completed); backdrop-filter: none; }
   &.event-cancelled {
     border-left-color: var(--danger);
     --bg-row: var(--card-cancelled);
@@ -143,7 +144,7 @@ a.card {
 .chip-attended, .chip-published { background: var(--tint-ok); color: var(--ok); }
 .chip-cancelled { background: var(--tint-warn); color: var(--warn); }
 .chip-no_show { background: var(--tint-danger); color: var(--danger); }
-.chip-draft { background: var(--line); color: var(--muted); }
+.chip-draft, .chip-completed { background: var(--line); color: var(--muted); }
 
 .avatar {
   display: inline-flex;

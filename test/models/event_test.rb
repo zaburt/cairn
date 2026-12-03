@@ -13,6 +13,24 @@ class EventTest < ActiveSupport::TestCase
     assert_includes Event.upcoming, events(:past)
   end
 
+  test 'registration deadline defaults to the start and follows it while untouched' do
+    e = Event.create!(name: 'X', event_type: event_types(:day_trip), starts_at: 3.days.from_now.change(usec: 0))
+    assert_equal e.starts_at, e.registration_deadline
+    e.update!(starts_at: e.starts_at + 1.day)
+    assert_equal e.starts_at, e.registration_deadline
+
+    custom = e.starts_at - 2.hours
+    e.update!(registration_deadline: custom)
+    e.update!(starts_at: e.starts_at + 1.day)
+    assert_equal custom, e.registration_deadline
+  end
+
+  test 'completed is derived from a published event being over' do
+    assert_equal 'completed', events(:past).display_status
+    assert_equal 'published', events(:upcoming).display_status
+    assert_equal 'cancelled', events(:cancelled).display_status
+  end
+
   test 'ends_at and deadline must be sensible' do
     e = events(:upcoming)
     e.ends_at = e.starts_at - 1.hour

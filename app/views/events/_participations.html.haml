@@ -61,3 +61,10 @@
       = form_with url: candidates_event_participations_path(@event), method: :get, class: "mt-4", data: { controller: "autosubmit", turbo_frame: "candidates" } do |f|
         = f.search_field :q, placeholder: t("participations.find_user"), autocomplete: "off", class: "input max-w-xs", data: { action: "input->autosubmit#type" }
       %turbo-frame#candidates
+      %details.mt-4
+        %summary.cursor-pointer= t("participations.new_person")
+        = form_with scope: :person, url: person_event_participations_path(@event), class: "mt-2 max-w-sm", data: { turbo_frame: "_top" } do |f|
+          = f.text_field :name, required: true, placeholder: User.human_attribute_name(:name), class: "input"
+          = f.telephone_field :phone, placeholder: User.human_attribute_name(:phone), class: "input mt-2"
+          = f.text_field :id_number, inputmode: "numeric", maxlength: 11, placeholder: User.human_attribute_name(:id_number), class: "input mt-2"
+          = f.submit t("participations.add"), class: "btn mt-2"

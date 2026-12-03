@@ -1,4 +1,4 @@
-= link_to event, class: ["card", "event-row", "event-#{event.status}"], data: { turbo_frame: "_top" } do
+= link_to event, class: ["card", "event-row", "event-#{event.display_status}"], data: { turbo_frame: "_top" } do
   = date_tile(event)
   .event-body
     .flex.flex-wrap.items-center.gap-2
