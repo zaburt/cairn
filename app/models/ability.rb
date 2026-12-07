@@ -8,6 +8,7 @@ class Ability
 
     send(:"#{user.role}_rules", user)
     can [ :read, :update, :view_private ], User, id: user.id
+    can :read, DuesEntry, user_id: user.id
   end
 
   private
@@ -17,7 +18,7 @@ class Ability
 
     def manager_rules(_user)
       can :list, User
-      can :manage, [ Event, EventType, Label, EventParticipation ]
+      can :manage, [ Event, EventType, Label, EventParticipation, DuesEntry ]
       can :read, :reports
       cannot :destroy, Event
       can [ :read, :view_private, :update, :deactivate, :reset_password ], User, role: %w[manager member guest]

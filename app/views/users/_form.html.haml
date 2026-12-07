@@ -22,6 +22,9 @@
     = f.text_field :license_number, class: "input"
     = f.label :membership_number, class: "field mt-4"
     = f.text_field :membership_number, class: "input"
+  - if current_user.root?
+    = f.label :membership_started_on, class: "field mt-4"
+    = date_picker f, :membership_started_on, user.membership_started_on
 
   - if current_user.staff?
     = f.label :role, class: "field mt-4"

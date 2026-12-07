@@ -15,6 +15,7 @@ class User < ApplicationRecord
   end
   has_many :event_participations, dependent: :restrict_with_exception
   has_many :events, through: :event_participations
+  has_many :dues_entries, dependent: :restrict_with_exception
 
   normalizes :login, with: ->(v) { v.strip }
   normalizes :email, with: ->(v) { v.strip.downcase.presence }
@@ -50,6 +51,8 @@ class User < ApplicationRecord
   end
 
   def staff? = root? || manager?
+
+  def dues_summary = DuesSummary.for([ self ]).fetch(id)
 
   def self.find_by_login(login)
     login = login.to_s.strip.downcase

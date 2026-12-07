@@ -1,0 +1,10 @@
+= form_with model: dues_rate, class: "max-w-md" do |f|
+  - if dues_rate.errors.any?
+    .flash.flash-alert= dues_rate.errors.full_messages.to_sentence
+  = f.label :year, class: "field"
+  = f.number_field :year, required: true, min: 1900, max: 2200, class: "input"
+  = f.label :amount, class: "field mt-4"
+  = f.number_field :amount, required: true, min: 0, step: "0.01", class: "input"
+  .mt-6.flex.gap-2
+    = f.submit class: "btn"
+    = link_to t("common.cancel"), dues_rates_path, class: "btn btn-secondary"

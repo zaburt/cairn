@@ -17,6 +17,7 @@ en:
     events: Events
     event_types: Event types
     labels: Labels
+    dues_rates: Dues rates
     users: Members
     menu: Menu
     more: More
@@ -126,6 +127,14 @@ en:
         background_color: Background color
       event_type:
         name: Name
+      dues_rate:
+        year: Year
+        amount: Amount
+      dues_entry:
+        kind: Type
+        amount: Amount
+        entered_on: Date
+        note: Note
       user:
         login: Username
         email: Email
@@ -134,6 +143,7 @@ en:
         id_number: ID number (TCKN)
         license_number: License number
         membership_number: Membership number
+        membership_started_on: Member since
         avatar: Avatar
         role: Role
         locale: Language
@@ -267,3 +277,38 @@ en:
       average: Average attendance
       cancelled_events: Cancelled events
       csv_headers: "Event|Starts|Type|Status|Registered|Attended|No-shows|Cancelled|Attendance %"
+    dues:
+      title: Dues report
+      desc: What each member owes - yearly dues, manual debts and payments.
+      owing_only: Only members who owe
+      total_owed: Total balance
+      csv_headers: "Member|Username|Member since|Yearly dues|Manual debts|Payments|Balance"
+  dues:
+    title: Dues
+    yearly: Yearly dues
+    debts: Manual debts
+    payments: Payments
+    balance: Balance
+    owes: Outstanding balance.
+    settled: Nothing owed.
+    add: Add a debt or payment
+    save: Save
+    note_hint: Note (required for debts)
+    kinds:
+      debt: Debt
+      payment: Payment
+  dues_entries:
+    created: Entry saved.
+    destroyed: Entry deleted.
+  dues_rates:
+    created: Dues rate saved.
+    updated: Dues rate updated.
+    destroyed: Dues rate deleted.
+    index:
+      title: Dues rates
+      new: New yearly rate
+      hint: One amount per year, entered by hand. Members owe every year from their start year up to the current year.
+    new:
+      title: New yearly rate
+    edit:
+      title: Edit yearly rate

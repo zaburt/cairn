@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -51,6 +51,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "dues_entries", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "created_by_id"
+    t.string "kind", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.date "entered_on", null: false
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_dues_entries_on_created_by_id"
+    t.index ["user_id"], name: "index_dues_entries_on_user_id"
+  end
+
+  create_table "dues_rates", force: :cascade do |t|
+    t.integer "year", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["year"], name: "index_dues_rates_on_year", unique: true
   end
 
   create_table "event_participations", force: :cascade do |t|
@@ -150,6 +171,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
     t.datetime "gravatar_fetched_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "membership_started_on"
     t.index "lower((email)::text)", name: "index_users_on_lower_email", unique: true, where: "(email IS NOT NULL)"
     t.index "lower((login)::text)", name: "index_users_on_lower_login", unique: true
     t.index ["id_number"], name: "index_users_on_id_number", unique: true, where: "(id_number IS NOT NULL)"
@@ -157,6 +179,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "dues_entries", "users"
+  add_foreign_key "dues_entries", "users", column: "created_by_id"
   add_foreign_key "event_participations", "event_stops", on_delete: :nullify
   add_foreign_key "event_participations", "events"
   add_foreign_key "event_participations", "users"

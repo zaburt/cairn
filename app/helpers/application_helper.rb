@@ -7,6 +7,15 @@ module ApplicationHelper
     time.in_time_zone.strftime("#{date} #{clock}")
   end
 
+  def fmt_date(date)
+    return unless date
+    date.strftime(User::DATE_FORMATS.fetch(Current.user&.date_format, User::DATE_FORMATS['dmy']))
+  end
+
+  def fmt_money(amount)
+    "#{number_with_precision(amount, precision: 2)} TL"
+  end
+
   def datetime_picker(form, attribute, **)
     user = Current.user
     value = form.object.public_send(attribute)&.in_time_zone&.strftime('%Y-%m-%dT%H:%M')

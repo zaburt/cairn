@@ -42,6 +42,30 @@ class ReportsController < ApplicationController
     end
   end
 
+  # Members with a start date or any manual entry, with what each owes.
+  def dues
+    @sort = params[:sort].presence_in(%w[name since balance]) || 'balance'
+    @dir = params[:dir].presence_in(%w[asc desc]) || (@sort == 'balance' ? 'desc' : 'asc')
+    @owing = params[:owing] == '1'
+    users = User.active.where('membership_started_on IS NOT NULL OR EXISTS (SELECT 1 FROM dues_entries WHERE dues_entries.user_id = users.id)').to_a
+    summaries = DuesSummary.for(users)
+    rows = users.map { |u| [ u, summaries.fetch(u.id) ] }
+    rows = rows.select { |_, s| s.balance.positive? } if @owing
+    key = { 'name' => ->(r) { r[0].name.downcase }, 'since' => ->(r) { r[0].membership_started_on || Date.new(9999) },
+            'balance' => ->(r) { r[1].balance } }.fetch(@sort)
+    rows = rows.sort_by { |r| [ key.call(r), r[0].id ] }
+    @rows = @dir == 'desc' ? rows.reverse : rows
+    respond_to do |format|
+      format.html
+      format.csv do
+        data = @rows.map do |u, s|
+          [ u.name, u.login, u.membership_started_on&.iso8601, s.yearly, s.debts, s.payments, s.balance ]
+        end
+        send_csv 'dues', t('reports.dues.csv_headers').split('|'), data
+      end
+    end
+  end
+
   private
     def build_report
       @report = Report.new(params.permit(:q, :from, :to, event_type_ids: [], user_ids: [], statuses: [], label_ids: []))

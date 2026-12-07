@@ -19,6 +19,7 @@ tr:
     events: Etkinlikler
     event_types: Etkinlik türleri
     labels: Etiketler
+    dues_rates: Aidat tutarları
     users: Üyeler
     menu: Menü
     more: Daha fazla
@@ -138,6 +139,14 @@ tr:
         background_color: Arka plan rengi
       event_type:
         name: Ad
+      dues_rate:
+        year: Yıl
+        amount: Tutar
+      dues_entry:
+        kind: Tür
+        amount: Tutar
+        entered_on: Tarih
+        note: Not
       user:
         login: Kullanıcı adı
         email: E-posta
@@ -146,6 +155,7 @@ tr:
         id_number: T.C. kimlik no
         license_number: Lisans no
         membership_number: Üyelik no
+        membership_started_on: Üyelik başlangıcı
         avatar: Fotoğraf
         role: Rol
         locale: Dil
@@ -279,3 +289,42 @@ tr:
       average: Ortalama katılım
       cancelled_events: İptal edilen etkinlik
       csv_headers: "Etkinlik|Başlangıç|Tür|Durum|Kayıtlı|Katıldı|Gelmedi|İptal etti|Katılım %"
+    dues:
+      title: Aidat raporu
+      desc: Üye başına yıllık aidat, elle girilen borçlar, ödemeler ve bakiye.
+      owing_only: Sadece borcu olanlar
+      total_owed: Toplam bakiye
+      csv_headers: "Üye|Kullanıcı adı|Üyelik başlangıcı|Yıllık aidat|Elle girilen borç|Ödemeler|Bakiye"
+  dues:
+    title: Aidat
+    yearly: Yıllık aidat
+    debts: Elle girilen borç
+    payments: Ödemeler
+    balance: Bakiye
+    owes: Ödenmemiş bakiye var.
+    settled: Borç yok.
+    add: Borç veya ödeme ekle
+    save: Kaydet
+    note_hint: Not (borçta zorunlu)
+    kinds:
+      debt: Borç
+      payment: Ödeme
+  dues_entries:
+    created: Kayıt eklendi.
+    destroyed: Kayıt silindi.
+  dues_rates:
+    created: Aidat tutarı kaydedildi.
+    updated: Aidat tutarı güncellendi.
+    destroyed: Aidat tutarı silindi.
+    index:
+      title: Aidat tutarları
+      new: Yeni yıllık tutar
+      hint: Her yıl için elle girilen tek bir tutar. Üyeler başlangıç yılından bu yıla kadar her yılın aidatını öder.
+    new:
+      title: Yeni yıllık tutar
+    edit:
+      title: Yıllık tutarı düzenle
+  number:
+    format:
+      separator: ","
+      delimiter: "."

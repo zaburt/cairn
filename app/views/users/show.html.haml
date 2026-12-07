@@ -28,6 +28,9 @@
         - else
           = button_to t(".activate"), activate_user_path(@user), class: "btn btn-secondary"
 
+- if private_ok
+  = render "dues", user: @user
+
 - if @participations
   .card.mt-4.max-w-lg
     %h2.mt-0= t(".stones", count: @stones)

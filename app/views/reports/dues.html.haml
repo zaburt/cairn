@@ -1,0 +1,35 @@
+.mb-2.flex.flex-wrap.items-center.gap-2
+  = link_to t("nav.reports"), reports_path, class: "text-muted"
+  %span.text-muted ›
+  %h1.m-0= t("reports.dues.title")
+
+.mb-3.flex.flex-wrap.items-center.gap-3
+  = form_with url: dues_reports_path, method: :get, class: "flex items-center gap-2" do |f|
+    %label.flex.items-center.gap-2
+      = check_box_tag :owing, "1", @owing, onchange: "this.form.requestSubmit()"
+      = t("reports.dues.owing_only")
+  = link_to t("reports.csv"), dues_reports_path(format: :csv, owing: (@owing ? 1 : nil)), class: "btn btn-secondary"
+
+- total = @rows.sum { |_, s| s.balance }
+= render "summary", items: [ [ t("reports.summary.members"), @rows.size ], [ t("reports.dues.total_owed"), fmt_money(total) ] ]
+
+.card.p-0.table-scroll
+  %table.table
+    %thead
+      %tr
+        %th= sort_link "name", User.human_attribute_name(:name)
+        %th= sort_link "since", User.human_attribute_name(:membership_started_on)
+        %th.num= t("dues.yearly")
+        %th.num= t("dues.debts")
+        %th.num= t("dues.payments")
+        %th.num= sort_link "balance", t("dues.balance")
+    %tbody
+      - @rows.each do |user, s|
+        %tr
+          %td.nowrap= link_to user.name, user
+          %td.nowrap= user.membership_started_on ? fmt_date(user.membership_started_on) : "—"
+          %td.num= fmt_money(s.yearly)
+          %td.num= fmt_money(s.debts)
+          %td.num= fmt_money(s.payments)
+          %td.num
+            %span.chip{class: (s.balance.positive? ? "chip-no_show" : "chip-attended")}= fmt_money(s.balance)

@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   resource :session
   resource :password, only: %i[ edit update ]
   resources :users, except: :destroy do
+    resources :dues_entries, only: %i[ create destroy ]
     member do
       get :avatar, to: 'avatars#show'
       post :reset_password
@@ -34,10 +35,12 @@ Rails.application.routes.draw do
     collection do
       get :members
       get :events
+      get :dues
     end
   end
   get 'my_events', to: 'my_events#index'
   resources :event_types, except: :show
+  resources :dues_rates, except: :show
   resources :labels, except: :show
 
   root 'events#index'

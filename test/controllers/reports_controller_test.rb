@@ -13,7 +13,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
   test 'manager sees the member summary and the per-event view' do
     sign_in_as users(:manager)
     get reports_path
-    assert_select 'a.card', 2
+    assert_select 'a.card', 3
     get members_reports_path
     assert_response :success
     assert_select 'th a.sort-link', minimum: 6
