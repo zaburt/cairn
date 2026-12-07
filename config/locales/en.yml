@@ -156,6 +156,14 @@ en:
     updated: Event updated.
     destroyed: Event deleted.
     joined: "%{count} joined"
+    countdown:
+      today: Today
+      tomorrow: Tomorrow
+      in_days:
+        one: in %{count} day
+        other: in %{count} days
+      ongoing: Happening now
+      ended: Ended
     stops_hint: One stop per line. Leave empty if this event has no stops.
     statuses:
       draft: Draft

@@ -53,6 +53,18 @@ module ApplicationHelper
     end
   end
 
+  def event_countdown(event)
+    return t('events.countdown.ended') if event.past?
+    return t('events.countdown.ongoing') if event.starts_at <= Time.current
+
+    days = (event.starts_at.in_time_zone.to_date - Time.zone.today).to_i
+    case days
+    when 0 then t('events.countdown.today')
+    when 1 then t('events.countdown.tomorrow')
+    else t('events.countdown.in_days', count: days)
+    end
+  end
+
   def status_chip(event)
     tag.span t("events.statuses.#{event.display_status}"), class: "chip chip-#{event.display_status}"
   end

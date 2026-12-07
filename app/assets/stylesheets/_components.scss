@@ -30,7 +30,30 @@
 .date-tile-lg { width: 6rem; padding: .8rem 0; border-radius: 16px; b { font-size: 3rem; } i { font-size: 1rem; } }
 .event-draft .date-tile, .event-completed .date-tile { background: var(--muted); color: var(--paper); }
 .event-cancelled .date-tile { background: var(--danger); color: var(--paper); }
-.event-head { display: flex; align-items: center; gap: 1.25rem; }
+.event-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: -.25rem -.25rem 0;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, #15171a, #2a2250);
+  color: #fff;
+
+  h1 { color: var(--yellow); margin-bottom: 0; }
+  .text-muted { color: #c9ccd1; }
+  .date-tile { background: var(--yellow); color: #111; }
+}
+.event-head-body { min-width: 0; }
+.event-facts { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.count-pill { border-radius: 9999px; padding: .1rem .65rem; background: rgba(255, 255, 255, .15); font-size: .8rem; font-weight: 600; }
+.form-grid {
+  display: grid;
+  gap: .9rem 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  @media (min-width: $breakpoint-sm) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .full { grid-column: 1 / -1; }
+}
 
 // Event list rows: status shown by stripe, date tile colour and chip.
 a.card.event-row {
@@ -129,7 +152,7 @@ a.card {
   padding: .4rem .65rem;
   font-weight: 400;
 
-  &:focus { border-color: var(--yellow); outline: 0; box-shadow: 0 0 0 4px rgba(255, 196, 0, .28); }
+  &:focus { border-color: var(--focus); outline: 3px solid var(--focus); outline-offset: 2px; }
 }
 .field-error { margin-top: .25rem; font-size: .875rem; font-weight: 400; color: var(--danger); }
 

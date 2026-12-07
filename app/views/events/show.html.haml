@@ -1,12 +1,15 @@
 .card.card-event{class: "event-#{@event.display_status}"}
   .event-head
     = date_tile(@event, large: true)
-    %div
+    .event-head-body
       .flex.flex-wrap.items-center.gap-2
         %h1= @event.name
         %span.chip.chip-type= @event.event_type.name
         = status_chip(@event)
       %p.text-muted= event_dates(@event)
+      .event-facts
+        %span.count-pill= event_countdown(@event)
+        %span.count-pill= t("events.joined", count: @event.joined_participations.size)
       - if @event.registration_deadline
         %p.text-muted
           #{Event.human_attribute_name(:registration_deadline)}: #{fmt_time(@event.registration_deadline)}

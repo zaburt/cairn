@@ -27,6 +27,8 @@ button, input, select, textarea {
 }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 textarea { resize: vertical; }
+:focus { outline: 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--yellow-dark); }
 
 // View transitions: event tiles morph between the list and the event page; theme changes sweep in a circle.

@@ -171,6 +171,14 @@ tr:
     updated: Etkinlik güncellendi.
     destroyed: Etkinlik silindi.
     joined: "%{count} katılımcı"
+    countdown:
+      today: Bugün
+      tomorrow: Yarın
+      in_days:
+        one: "%{count} gün sonra"
+        other: "%{count} gün sonra"
+      ongoing: Şu an devam ediyor
+      ended: Sona erdi
     stops_hint: Her satıra bir durak. Etkinliğin durağı yoksa boş bırakın.
     statuses:
       draft: Taslak

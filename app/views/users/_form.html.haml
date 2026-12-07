@@ -1,61 +1,76 @@
-= form_with model: user, class: "max-w-lg" do |f|
+= form_with model: user, class: "max-w-2xl" do |f|
   - if user.errors.any?
     .flash.flash-alert= user.errors.full_messages.to_sentence
 
   - staff = current_user.staff?
-  = f.label :name, class: "field"
-  = f.text_field :name, required: true, class: "input"
+  .form-grid
+    %div
+      = f.label :name, class: "field"
+      = f.text_field :name, required: true, class: "input"
 
-  - if staff
-    = f.label :login, class: "field mt-4"
-    = f.text_field :login, required: true, autocapitalize: "none", class: "input"
-    = f.label :email, class: "field mt-4"
-    = f.email_field :email, class: "input"
+    - if staff
+      %div
+        = f.label :login, class: "field"
+        = f.text_field :login, required: true, autocapitalize: "none", class: "input"
+      %div
+        = f.label :email, class: "field"
+        = f.email_field :email, class: "input"
 
-  = f.label :phone, class: "field mt-4"
-  = f.telephone_field :phone, class: "input"
+    %div
+      = f.label :phone, class: "field"
+      = f.telephone_field :phone, class: "input"
 
-  - if staff
-    = f.label :id_number, class: "field mt-4"
-    = f.text_field :id_number, inputmode: "numeric", maxlength: 11, disabled: user == current_user, class: "input"
-    = f.label :license_number, class: "field mt-4"
-    = f.text_field :license_number, class: "input"
-    = f.label :membership_number, class: "field mt-4"
-    = f.text_field :membership_number, class: "input"
-  - if current_user.root?
-    = f.label :membership_started_on, class: "field mt-4"
-    = date_picker f, :membership_started_on, user.membership_started_on
+    - if staff
+      %div
+        = f.label :id_number, class: "field"
+        = f.text_field :id_number, inputmode: "numeric", maxlength: 11, disabled: user == current_user, class: "input"
+      %div
+        = f.label :license_number, class: "field"
+        = f.text_field :license_number, class: "input"
+      %div
+        = f.label :membership_number, class: "field"
+        = f.text_field :membership_number, class: "input"
+    - if current_user.root?
+      %div
+        = f.label :membership_started_on, class: "field"
+        = date_picker f, :membership_started_on, user.membership_started_on
 
-  - if current_user.staff? && user.persisted?
-    %label.mt-4.flex.items-center.gap-2
-      = f.check_box :must_change_password
-      = User.human_attribute_name(:must_change_password)
+    - if current_user.staff?
+      %div
+        = f.label :role, class: "field"
+        = f.select :role, (current_user.root? ? User::ROLES : User::ROLES - %w[root]).map { |r| [ t("roles.#{r}"), r ] },
+          {}, class: "input"
 
-  - if current_user.staff?
-    = f.label :role, class: "field mt-4"
-    = f.select :role, (current_user.root? ? User::ROLES : User::ROLES - %w[root]).map { |r| [ t("roles.#{r}"), r ] },
-      {}, class: "input"
+    %div
+      = f.label :locale, class: "field"
+      = f.select :locale, [ [ "English", "en" ], [ "Türkçe", "tr" ] ], {}, class: "input"
 
-  = f.label :avatar, class: "field mt-4"
-  = f.file_field :avatar, accept: "image/jpeg,image/png,image/webp", class: "input"
-  %p.text-sm.text-muted= t("users.avatar_hint")
-  - if user.persisted? && user.avatar.attached?
-    %label.mt-2.flex.items-center.gap-2
-      = check_box_tag :remove_avatar, "1"
-      = t("users.remove_avatar")
+    %div
+      = f.label :date_format, class: "field"
+      = f.select :date_format, User::DATE_FORMATS.keys.map { |k| [ t("users.date_formats.#{k}"), k ] }, {}, class: "input"
 
-  = f.label :locale, class: "field mt-4"
-  = f.select :locale, [ [ "English", "en" ], [ "Türkçe", "tr" ] ], {}, class: "input"
+    %div
+      = f.label :time_format, class: "field"
+      = f.select :time_format, User::TIME_FORMATS.keys.map { |k| [ t("users.time_formats.#{k}"), k ] }, {}, class: "input"
 
-  = f.label :date_format, class: "field mt-4"
-  = f.select :date_format, User::DATE_FORMATS.keys.map { |k| [ t("users.date_formats.#{k}"), k ] }, {}, class: "input"
+    %div
+      = f.label :theme, class: "field"
+      = f.select :theme, User::THEMES.map { |k| [ t("users.themes.#{k}"), k ] }, {}, class: "input",
+        data: ({ controller: "theme-preview", action: "change->theme-preview#apply" } if @user == current_user)
 
-  = f.label :time_format, class: "field mt-4"
-  = f.select :time_format, User::TIME_FORMATS.keys.map { |k| [ t("users.time_formats.#{k}"), k ] }, {}, class: "input"
+    .full
+      = f.label :avatar, class: "field"
+      = f.file_field :avatar, accept: "image/jpeg,image/png,image/webp", class: "input"
+      %p.text-sm.text-muted= t("users.avatar_hint")
+      - if user.persisted? && user.avatar.attached?
+        %label.mt-2.flex.items-center.gap-2
+          = check_box_tag :remove_avatar, "1"
+          = t("users.remove_avatar")
 
-  = f.label :theme, class: "field mt-4"
-  = f.select :theme, User::THEMES.map { |k| [ t("users.themes.#{k}"), k ] }, {}, class: "input",
-    data: ({ controller: "theme-preview", action: "change->theme-preview#apply" } if @user == current_user)
+    - if current_user.staff? && user.persisted?
+      %label.full.flex.items-center.gap-2
+        = f.check_box :must_change_password
+        = User.human_attribute_name(:must_change_password)
 
   .mt-6.flex.gap-2
     = f.submit class: "btn"

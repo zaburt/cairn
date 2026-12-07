@@ -3,6 +3,7 @@
 @mixin light-theme {
   --yellow: #ffc400;
   --yellow-dark: #e0a800;
+  --focus: #b07a00;
   --on-yellow: #111111;
   --paper: #eef0f3;
   --surface: #ffffff;
@@ -46,6 +47,7 @@
 
 @mixin dark-theme {
   --yellow: #ffc400;
+  --focus: #ffc400;
   --yellow-dark: #e0a800;
   --on-yellow: #111111;
   --paper: #11151c;
