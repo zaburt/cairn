@@ -191,4 +191,15 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert users(:member).reload.must_change_password?
     assert_not User.authenticate_login('member', 'password')
   end
+
+  test 'staff can require a password change and members cannot' do
+    member = users(:member)
+    sign_in_as users(:manager)
+    patch user_path(member), params: { user: { must_change_password: '1' } }
+    assert member.reload.must_change_password?
+
+    sign_in_as member
+    patch user_path(member), params: { user: { must_change_password: '0' } }
+    assert member.reload.must_change_password?
+  end
 end

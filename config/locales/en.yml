@@ -144,6 +144,7 @@ en:
         license_number: License number
         membership_number: Membership number
         membership_started_on: Member since
+        must_change_password: Require a password change at next sign-in
         avatar: Avatar
         role: Role
         locale: Language

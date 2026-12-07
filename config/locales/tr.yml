@@ -156,6 +156,7 @@ tr:
         license_number: Lisans no
         membership_number: Üyelik no
         membership_started_on: Üyelik başlangıcı
+        must_change_password: Bir sonraki girişte şifre değiştirmesi istensin
         avatar: Fotoğraf
         role: Rol
         locale: Dil

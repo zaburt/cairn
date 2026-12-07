@@ -90,7 +90,7 @@ class UsersController < ApplicationController
         allowed += %i[ login email license_number membership_number ]
         allowed << :id_number unless @user == current_user
       end
-      allowed << :role if current_user.staff?
+      allowed += %i[ role must_change_password ] if current_user.staff?
       allowed << :membership_started_on if current_user.root?
       permitted = params.require(:user).permit(allowed)
       raise CanCan::AccessDenied if permitted[:role] == 'root' && !current_user.root?

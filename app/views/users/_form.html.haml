@@ -26,6 +26,11 @@
     = f.label :membership_started_on, class: "field mt-4"
     = date_picker f, :membership_started_on, user.membership_started_on
 
+  - if current_user.staff? && user.persisted?
+    %label.mt-4.flex.items-center.gap-2
+      = f.check_box :must_change_password
+      = User.human_attribute_name(:must_change_password)
+
   - if current_user.staff?
     = f.label :role, class: "field mt-4"
     = f.select :role, (current_user.root? ? User::ROLES : User::ROLES - %w[root]).map { |r| [ t("roles.#{r}"), r ] },
