@@ -75,10 +75,12 @@ a.card {
   flex: none;
   align-items: center;
   margin-left: auto;
-  .avatar { margin-left: -.5rem; border: 2px solid var(--bg-row, var(--glass-card)); &:first-child { margin-left: 0; } }
+  .avatar { width: 2rem; height: 2rem; margin-left: -.3rem; border: 2px solid var(--bg-row, var(--glass-card)); &:first-child { margin-left: 0; } }
   small { margin-left: .5rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
 }
 .grid > .card { margin-bottom: 0; }
+
+.page-sub { margin: -.5rem 0 0; font-size: .875rem; color: var(--muted); }
 
 .meta {
   display: flex;

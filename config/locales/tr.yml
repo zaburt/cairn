@@ -179,6 +179,12 @@ tr:
       completed: Tamamlandı
     index:
       title: Etkinlikler
+      summary_upcoming:
+        one: 1 yaklaşan etkinlik
+        other: "%{count} yaklaşan etkinlik"
+      summary_past:
+        one: 1 geçmiş etkinlik
+        other: "%{count} geçmiş etkinlik"
       new: Yeni etkinlik
       upcoming: Yaklaşan
       past: Geçmiş etkinlikler

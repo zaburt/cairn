@@ -1,5 +1,7 @@
 .mb-4.flex.flex-wrap.items-center.justify-between.gap-2
-  %h1= t(".title")
+  %div
+    %h1= t(".title")
+    %p.page-sub= t(".summary_#{@tab}", count: @tab_total)
   = link_to t(".new"), new_event_path, class: "btn" if can?(:create, Event)
 
 = form_with url: events_path, method: :get, class: "mb-4 flex flex-wrap items-end gap-2",

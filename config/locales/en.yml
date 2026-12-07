@@ -164,6 +164,12 @@ en:
       completed: Completed
     index:
       title: Events
+      summary_upcoming:
+        one: 1 upcoming event
+        other: "%{count} upcoming events"
+      summary_past:
+        one: 1 past event
+        other: "%{count} past events"
       new: New event
       upcoming: Upcoming
       past: Past events
