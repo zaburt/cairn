@@ -111,6 +111,9 @@ tr:
       event: Etkinlik
       event_type: Etkinlik türü
       label: Etiket
+      dues_rate: Aidat tutarı
+      dues_entry: Aidat kaydı
+      event_stop: Durak
     errors:
       models:
         user:

@@ -1,6 +1,6 @@
 .mb-4.flex.gap-2
-  = link_to t(".upcoming"), events_path(request.query_parameters.except("tab", "page")), class: "btn #{"btn-secondary" unless @tab == "upcoming"}", data: { turbo_frame: "_top" }
-  = link_to t(".past"), events_path(request.query_parameters.except("page").merge(tab: "past")), class: "btn #{"btn-secondary" unless @tab == "past"}", data: { turbo_frame: "_top" }
+  = link_to t("events.index.upcoming"), events_path(request.query_parameters.except("tab", "page")), class: "btn #{"btn-secondary" unless @tab == "upcoming"}", data: { turbo_frame: "_top" }
+  = link_to t("events.index.past"), events_path(request.query_parameters.except("page").merge(tab: "past")), class: "btn #{"btn-secondary" unless @tab == "past"}", data: { turbo_frame: "_top" }
 
 = filter_chips q: [ :q, params[:q] ],
   event_type_id: [ :event_type_id, @event_types.select { |et| Array(params[:event_type_id]).include?(et.id.to_s) }.map(&:name).presence&.join(", ") ],
