@@ -2,6 +2,9 @@ class EventParticipationsController < ApplicationController
   before_action :set_event, only: %i[ create person candidates bulk ]
   before_action :set_participation, only: %i[ update cancel stop ]
 
+  PERSON_ATTRIBUTES = %i[name login email phone id_number license_number membership_number membership_started_on
+                         role locale date_format time_format theme].freeze
+
   # Members and guests register themselves while registration is open;
   # managers and root users can add any active user at any time.
   def create
@@ -54,9 +57,12 @@ class EventParticipationsController < ApplicationController
   # password is set) and registers them for the event.
   def person
     authorize! :update, EventParticipation
-    attrs = params.require(:person).permit(:name, :phone, :id_number, :email, :membership_number, :license_number).transform_values(&:presence)
-    user = User.new(attrs.merge(role: 'guest', login: User.unique_login_for(attrs[:name]),
-                                password: SecureRandom.base64(24), must_change_password: true))
+    attrs = params.require(:person).permit(*PERSON_ATTRIBUTES, :password).to_h.transform_values(&:presence).compact
+    password = attrs.delete('password')
+    user = User.new({ 'role' => 'guest', 'locale' => current_user.locale }.merge(attrs))
+    user.login ||= User.unique_login_for(user.name) if user.name.present?
+    user.password = password || SecureRandom.base64(24)
+    user.must_change_password = true
     authorize! :create, user
     saved = User.transaction do
       user.save && @event.event_participations.create!(user: user, stop: @event.event_stops.find_by(id: params[:stop_id]))

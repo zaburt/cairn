@@ -305,7 +305,10 @@ en:
     stop_required: Choose a boarding stop.
     new_person: Not in the list? Add a new person
     new_person_title: Add a new person
-    new_person_hint: "Only the name is required. They are added as a guest and registered for this event; you can complete the profile later."
+    new_person_hint: "Only the name is required. Everything else has a sensible default: guest role, your language and formats, and a generated login. Passwords are left unset, so they cannot sign in until you set one."
+    more_fields: More options
+    login_auto: generated from the name
+    password_auto: leave blank to set later
     person_added: "%{name} was added and registered."
     statuses:
       registered: Registered

@@ -80,4 +80,9 @@ class UserTest < ActiveSupport::TestCase
     user.theme = 'neon'
     assert_not user.valid?
   end
+
+  test 'required_attribute? follows the presence validations' do
+    assert User.required_attribute?(:name)
+    assert_not User.required_attribute?(:phone)
+  end
 end

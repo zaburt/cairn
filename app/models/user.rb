@@ -53,6 +53,11 @@ class User < ApplicationRecord
 
   def staff? = root? || manager?
 
+  # Whether the model insists on a value for the attribute; forms use it to mark required fields.
+  def self.required_attribute?(attribute)
+    validators_on(attribute).any? { |v| v.is_a?(ActiveModel::Validations::PresenceValidator) && v.options.slice(:if, :unless, :on).empty? }
+  end
+
   def dues_summary = DuesSummary.for([ self ]).fetch(id)
 
   def self.find_by_login(login)

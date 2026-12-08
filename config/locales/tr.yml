@@ -321,7 +321,10 @@ tr:
     stop_required: Bir biniş durağı seçin.
     new_person: Listede yok mu? Yeni kişi ekle
     new_person_title: Yeni kişi ekle
-    new_person_hint: "Yalnızca ad zorunludur. Misafir olarak eklenir ve bu etkinliğe kaydedilir; profili sonra tamamlayabilirsiniz."
+    new_person_hint: "Yalnızca ad zorunludur. Diğer her şeyin makul bir varsayılanı vardır: misafir rolü, sizin dil ve biçimleriniz, otomatik kullanıcı adı. Parola belirlenmez; siz belirleyene kadar giriş yapamazlar."
+    more_fields: Daha fazla seçenek
+    login_auto: addan otomatik üretilir
+    password_auto: boş bırakırsanız sonra belirlenir
     person_added: "%{name} eklendi ve kaydedildi."
     statuses:
       registered: Kayıtlı

@@ -53,6 +53,27 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal stop, event.event_participations.find_by!(user: user).stop
   end
 
+  test 'new person can be fully configured and otherwise gets defaults' do
+    sign_in_as users(:manager)
+    event = events(:upcoming)
+    post person_event_participations_path(event), params: { person: { name: 'Plain Person' } }
+    plain = User.find_by!(name: 'Plain Person')
+    assert_equal 'guest', plain.role
+    assert_equal users(:manager).locale, plain.locale
+    assert plain.must_change_password?
+
+    post person_event_participations_path(event),
+         params: { person: { name: 'Full Person', login: 'fullp', role: 'member', locale: 'tr', theme: 'dark', time_format: '12h',
+                             membership_started_on: '2024-02-03', license_number: 'L1', password: 'longenough1' } }
+    full = User.find_by!(login: 'fullp')
+    assert_equal %w[member tr dark 12h], [ full.role, full.locale, full.theme, full.time_format ]
+    assert_equal Date.new(2024, 2, 3), full.membership_started_on
+    assert full.authenticate('longenough1')
+
+    post person_event_participations_path(event), params: { person: { name: 'Sneaky', role: 'root' } }
+    assert_nil User.find_by(name: 'Sneaky')
+  end
+
   test 'invalid new person creates nothing and members cannot use it' do
     sign_in_as users(:manager)
     assert_no_difference [ 'User.count', 'EventParticipation.count' ] do

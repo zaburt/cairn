@@ -79,29 +79,57 @@
         %dialog.modal{data: {dialog_target: "dialog", action: "click->dialog#backdrop"}}
           = form_with scope: :person, url: person_event_participations_path(@event), class: "modal-body", data: {turbo_frame: "_top"} do |f|
             %h2.text-xl.font-bold.mb-3= t("participations.new_person_title")
+            - req = ->(attribute) { User.required_attribute?(attribute) && attribute != :login }
             .form-grid
               %div.full
                 = f.label :name, User.human_attribute_name(:name), class: "field"
-                = f.text_field :name, required: true, class: "input", data: {dialog_target: "focus"}
+                = f.text_field :name, required: req.call(:name), class: "input", data: {dialog_target: "focus"}
               %div
                 = f.label :phone, User.human_attribute_name(:phone), class: "field"
-                = f.telephone_field :phone, class: "input"
+                = f.telephone_field :phone, required: req.call(:phone), class: "input"
               %div
                 = f.label :id_number, User.human_attribute_name(:id_number), class: "field"
-                = f.text_field :id_number, inputmode: "numeric", maxlength: 11, class: "input"
+                = f.text_field :id_number, inputmode: "numeric", maxlength: 11, required: req.call(:id_number), class: "input"
               %div
                 = f.label :email, User.human_attribute_name(:email), class: "field"
-                = f.email_field :email, class: "input"
-              %div
-                = f.label :membership_number, User.human_attribute_name(:membership_number), class: "field"
-                = f.text_field :membership_number, class: "input"
-              %div
-                = f.label :license_number, User.human_attribute_name(:license_number), class: "field"
-                = f.text_field :license_number, class: "input"
+                = f.email_field :email, required: req.call(:email), class: "input"
               - if @event.stop_options.any?
                 %div
                   = label_tag :stop_id, t("participations.stop"), class: "field"
                   = select_tag :stop_id, options_from_collection_for_select(@event.stop_options, :id, :name), include_blank: t("participations.no_stop"), class: "input"
+            %details.mt-3
+              %summary.cursor-pointer.font-semibold= t("participations.more_fields")
+              .form-grid.mt-3
+                %div
+                  = f.label :membership_number, User.human_attribute_name(:membership_number), class: "field"
+                  = f.text_field :membership_number, class: "input"
+                %div
+                  = f.label :license_number, User.human_attribute_name(:license_number), class: "field"
+                  = f.text_field :license_number, class: "input"
+                %div
+                  = f.label :membership_started_on, User.human_attribute_name(:membership_started_on), class: "field"
+                  = f.date_field :membership_started_on, class: "input"
+                %div
+                  = f.label :role, User.human_attribute_name(:role), class: "field"
+                  = f.select :role, (current_user.root? ? User::ROLES : User::ROLES - %w[root]).map { |r| [ t("roles.#{r}"), r ] }, {selected: "guest"}, class: "input"
+                %div
+                  = f.label :login, User.human_attribute_name(:login), class: "field"
+                  = f.text_field :login, autocapitalize: "none", placeholder: t("participations.login_auto"), class: "input"
+                %div
+                  = f.label :password, User.human_attribute_name(:password), class: "field"
+                  = f.password_field :password, autocomplete: "new-password", minlength: User::MIN_PASSWORD_LENGTH, placeholder: t("participations.password_auto"), class: "input"
+                %div
+                  = f.label :locale, User.human_attribute_name(:locale), class: "field"
+                  = f.select :locale, [ [ "English", "en" ], [ "Türkçe", "tr" ] ], {selected: current_user.locale}, class: "input"
+                %div
+                  = f.label :date_format, User.human_attribute_name(:date_format), class: "field"
+                  = f.select :date_format, User::DATE_FORMATS.keys.map { |k| [ t("users.date_formats.#{k}"), k ] }, {selected: current_user.date_format}, class: "input"
+                %div
+                  = f.label :time_format, User.human_attribute_name(:time_format), class: "field"
+                  = f.select :time_format, User::TIME_FORMATS.keys.map { |k| [ t("users.time_formats.#{k}"), k ] }, {selected: current_user.time_format}, class: "input"
+                %div
+                  = f.label :theme, User.human_attribute_name(:theme), class: "field"
+                  = f.select :theme, User::THEMES.map { |k| [ t("users.themes.#{k}"), k ] }, {selected: "auto"}, class: "input"
             %p.text-sm.text-muted.mt-2= t("participations.new_person_hint")
             .mt-4.flex.gap-2
               = f.submit t("participations.add"), class: "btn"
