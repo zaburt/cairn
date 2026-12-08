@@ -9,9 +9,9 @@
       %span.chip{class: "chip-#{mine.status}"}= t("participations.statuses.#{mine.status}")
       - if mine.stop
         %span.text-muted= "#{t('participations.stop')}: #{mine.stop.name}"
-    - if @event.stops.any? && @event.before_deadline?
+    - if @event.stop_options.any? && @event.before_deadline?
       = form_with url: stop_participation_path(mine), method: :patch, class: "mt-2 flex flex-wrap gap-2" do |f|
-        = f.select :stop_id, @event.stops.map { |s| [ s.name, s.id ] }, { selected: mine.event_stop_id }, required: true, class: "input max-w-xs"
+        = f.select :stop_id, @event.stop_options.map { |s| [ s.name, s.id ] }, { selected: mine.event_stop_id }, required: true, class: "input max-w-xs"
         = f.submit t("participations.change_stop"), class: "btn btn-secondary"
     - if mine.registered? && @event.before_deadline?
       = form_with url: cancel_participation_path(mine), class: "mt-2 flex flex-wrap gap-2" do |f|
@@ -19,8 +19,8 @@
         = f.submit t("participations.cancel"), class: "btn btn-danger", data: { turbo_confirm: t("common.confirm") }
   - elsif open
     = form_with url: event_participations_path(@event), class: "flex flex-wrap gap-2" do |f|
-      - if @event.stops.any?
-        = f.select :stop_id, @event.stops.map { |s| [ s.name, s.id ] }, { prompt: t("participations.choose_stop") }, required: true, class: "input max-w-xs"
+      - if @event.stop_options.any?
+        = f.select :stop_id, @event.stop_options.map { |s| [ s.name, s.id ] }, { prompt: t("participations.choose_stop") }, required: true, class: "input max-w-xs"
       = f.submit t("participations.register"), class: "btn"
   - elsif @event.published? && @event.before_deadline?
     %p.text-muted= t("participations.staff_only")
@@ -64,8 +64,8 @@
             - if staff
               = form_with model: p, url: participation_path(p), method: :patch, class: "mt-2 flex flex-wrap items-center gap-2", data: { controller: "autosubmit", action: "change->autosubmit#change" } do |f|
                 = f.select :status, EventParticipation::STATUSES.map { |s| [ t("participations.statuses.#{s}"), s ] }, {}, class: "input max-w-40"
-                - if @event.stops.any?
-                  = f.select :event_stop_id, @event.stops.map { |s| [ s.name, s.id ] }, { include_blank: t("participations.no_stop") }, class: "input max-w-40"
+                - if @event.stop_options.any?
+                  = f.select :event_stop_id, @event.stop_options.map { |s| [ s.name, s.id ] }, { include_blank: t("participations.no_stop") }, class: "input max-w-40"
                 = f.text_field :notes, placeholder: t("participations.notes"), class: "input max-w-xs"
               - if p.cancellation_note.present?
                 %p.text-sm.text-muted #{t("participations.cancel_reason")}: #{p.cancellation_note}

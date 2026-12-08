@@ -1,7 +1,7 @@
 class EventStop < ApplicationRecord
   belongs_to :event
+  belongs_to :stop
   has_many :event_participations, dependent: :nullify
 
-  normalizes :name, with: ->(v) { v.strip }
-  validates :name, presence: true
+  delegate :name, to: :stop
 end

@@ -17,6 +17,8 @@ en:
     events: Events
     event_types: Event types
     labels: Labels
+    stops: Boarding stops
+    import: Import
     dues_rates: Dues rates
     users: Members
     menu: Menu
@@ -116,7 +118,9 @@ en:
         status: Status
         registration_deadline: Registration deadline
         self_registration: Members can register themselves
-        stops_text: Boarding stops
+        stops: Boarding stops
+        leaders: Event leaders
+        leader_ids: Event leaders
         announcement: Announcement
         labels: Labels
         financial_status: Financial status
@@ -164,7 +168,9 @@ en:
         other: in %{count} days
       ongoing: Happening now
       ended: Ended
-    stops_hint: One stop per line. Leave empty if this event has no stops.
+    stops_hint: Pick the stops for this event, or none if it has no stops.
+    no_stops_defined: No boarding stops defined yet.
+    leaders_hint: Hold Ctrl (or Cmd) to pick several.
     statuses:
       draft: Draft
       published: Published
@@ -215,6 +221,52 @@ en:
       title: New label
     edit:
       title: Edit label
+  imports:
+    no_file: Choose a CSV file to import.
+    invalid:
+      too_big: The file is too large (2 MB at most).
+      too_many_rows: The file has too many rows (2000 at most).
+      encoding: The file must be UTF-8 encoded.
+      malformed: The file is not a valid CSV.
+    kinds:
+      users: Members
+      events: Events
+    new:
+      title: Import
+      intro: Create members or events in bulk from a CSV file. Only root can import.
+      kind: What to import
+      file: CSV file
+      file_hint: UTF-8, with a header row. Semicolon or comma separated, so a spreadsheet export works.
+      dry_run: Preview only - check the file without saving anything
+      submit: Import
+      template: "%{kind} template"
+      columns: Columns
+      notes: "Dates: 31/12/2026 09:00, 31.12.2026 or 2026-12-31. Several labels, stops or leaders in one cell are separated with |. Leaders are logins. Event types, labels and stops that do not exist yet are created. Members that already exist (login, email or ID) are rejected. A blank password is generated and the member must change it on first login."
+      preview_ok:
+        one: "Looks good: %{count} row would be created. Untick preview to save."
+        other: "Looks good: %{count} rows would be created. Untick preview to save."
+      imported:
+        one: "%{count} row imported."
+        other: "%{count} rows imported."
+      failed:
+        one: "Nothing was imported: %{count} row has a problem."
+        other: "Nothing was imported: %{count} rows have problems."
+      line: "Line %{number}"
+      passwords: Temporary passwords
+      passwords_hint: Shown once. Share them with the members; they must change them at first login.
+  stops:
+    created: Boarding stop created.
+    updated: Boarding stop updated.
+    destroyed: Boarding stop deleted.
+    in_use: This stop is used by events and cannot be deleted.
+    index:
+      title: Boarding stops
+      new: New boarding stop
+      empty: No boarding stops yet.
+    new:
+      title: New boarding stop
+    edit:
+      title: Edit boarding stop
   participations:
     title: Your participation
     list: Participants
@@ -268,6 +320,7 @@ en:
       from: From
       to: To
       labels: Labels
+      leaders: Event leader
       member: Member
       status: Status
     members:

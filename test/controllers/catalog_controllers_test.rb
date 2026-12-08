@@ -36,6 +36,28 @@ class CatalogControllersTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'manager manages boarding stops and a stop in use is kept' do
+    sign_in_as users(:manager)
+    assert_difference 'Stop.count', 1 do
+      post stops_path, params: { stop: { name: 'Kızılay' } }
+    end
+    stop = Stop.find_by!(name: 'Kızılay')
+    add_stop(events(:upcoming), 'Kızılay')
+    assert_no_difference 'Stop.count' do
+      delete stop_path(stop)
+    end
+    assert_equal I18n.t('stops.in_use'), flash[:alert]
+    get stops_path
+    assert_select '.chip', text: 'Kızılay'
+  end
+
+  test 'member cannot manage boarding stops' do
+    sign_in_as users(:member)
+    assert_no_difference 'Stop.count' do
+      post stops_path, params: { stop: { name: 'Nope' } }
+    end
+  end
+
   test 'member cannot manage event types or labels' do
     sign_in_as users(:member)
     assert_no_difference [ 'EventType.count', 'Label.count' ] do

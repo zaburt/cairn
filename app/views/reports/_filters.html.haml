@@ -13,6 +13,7 @@
     = date_picker f, :to, @report.to, data: { action: "change->autosubmit#change" }
   = multi_select :event_type_ids, Event.human_attribute_name(:event_type), @event_types.map { |et| [ et.name, et.id ] }, @report.event_type_ids
   = multi_select :label_ids, t("reports.filters.labels"), @labels.map { |l| [ l.name, l.id ] }, @report.label_ids
+  = multi_select :leader_ids, t("reports.filters.leaders"), @leaders.map { |u| [ u.name, u.id ] }, @report.leader_ids
   = multi_select :user_ids, t("reports.filters.member"), @members.map { |u| [ u.name, u.id ] }, @report.user_ids
   - if status
     = multi_select :statuses, t("reports.filters.status"), EventParticipation::STATUSES.map { |s| [ t("participations.statuses.#{s}"), s ] }, @report.statuses

@@ -42,8 +42,10 @@
             = nav_link t("nav.reports"), reports_path, icon: :reports if can?(:read, :reports)
             = nav_link t("nav.event_types"), event_types_path if can?(:update, EventType)
             = nav_link t("nav.labels"), labels_path if can?(:update, Label)
+            = nav_link t("nav.stops"), stops_path if can?(:update, Stop)
             = nav_link t("nav.dues_rates"), dues_rates_path if can?(:update, DuesRate)
             = nav_link t("nav.users"), users_path if can?(:list, User)
+            = nav_link t("nav.import"), new_import_path if can?(:import, :data)
           .sidefoot
             = link_to current_user.name, user_path(current_user), class: "nav-link"
             = button_to t("nav.sign_out"), session_path, method: :delete, class: "nav-link"

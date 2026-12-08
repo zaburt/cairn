@@ -1,0 +1,50 @@
+%h1= t(".title")
+%p.page-sub= t(".intro")
+
+.card.max-w-2xl
+  = form_with url: imports_path, multipart: true do |f|
+    = f.label :kind, t(".kind"), class: "field"
+    = f.select :kind, Importer::KINDS.map { |k| [ t("imports.kinds.#{k}"), k ] }, { selected: @kind }, class: "input"
+
+    = f.label :file, t(".file"), class: "field mt-4"
+    = f.file_field :file, accept: ".csv,text/csv", required: true, class: "input"
+    %p.text-sm.text-muted= t(".file_hint")
+
+    %label.mt-4.flex.items-center.gap-2
+      = check_box_tag :dry_run, "1", @result ? @result.dry_run : true
+      = t(".dry_run")
+
+    .mt-6.flex.flex-wrap.gap-2
+      = f.submit t(".submit"), class: "btn"
+      - Importer::KINDS.each do |kind|
+        = link_to t(".template", kind: t("imports.kinds.#{kind}")), template_imports_path(kind: kind), class: "btn btn-secondary"
+
+  %h2= t(".columns")
+  - Importer::KINDS.each do |kind|
+    %p.text-sm
+      %strong= t("imports.kinds.#{kind}")
+      \: #{(kind == "users" ? Importer::USER_COLUMNS : Importer::EVENT_COLUMNS).join(", ")}
+  %p.text-sm.text-muted= t(".notes")
+
+- if @result
+  .card.max-w-2xl.mt-4
+    - if @result.ok?
+      %p.flash.flash-notice= t(@result.dry_run ? ".preview_ok" : ".imported", count: @result.created)
+      - if @result.passwords.any?
+        %h2= t(".passwords")
+        %p.text-sm.text-muted= t(".passwords_hint")
+        %table.table
+          %tbody
+            - @result.passwords.each do |login, password|
+              %tr
+                %td= login
+                %td
+                  %code= password
+    - else
+      %p.flash.flash-alert= t(".failed", count: @result.errors.size)
+      %table.table
+        %tbody
+          - @result.errors.first(100).each do |line, message|
+            %tr
+              %td= t(".line", number: line)
+              %td= message

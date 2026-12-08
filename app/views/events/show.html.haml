@@ -10,6 +10,9 @@
       .event-facts
         %span.count-pill= event_countdown(@event)
         %span.count-pill= t("events.joined", count: @event.joined_participations.size)
+      - if @event.leaders.any?
+        %p.text-muted
+          #{Event.human_attribute_name(:leaders)}: #{@event.leaders.sort_by(&:name).map(&:name).to_sentence}
       - if @event.registration_deadline
         %p.text-muted
           #{Event.human_attribute_name(:registration_deadline)}: #{fmt_time(@event.registration_deadline)}

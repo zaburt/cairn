@@ -42,6 +42,10 @@ Rails.application.routes.draw do
   resources :event_types, except: :show
   resources :dues_rates, except: :show
   resources :labels, except: :show
+  resources :stops, except: :show
+  resources :imports, only: %i[new create] do
+    get :template, on: :collection
+  end
 
   root 'events#index'
 

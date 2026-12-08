@@ -53,8 +53,8 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'member must pick one of the event stops when the event has stops' do
-    stop = events(:upcoming).stops.create!(name: 'Kızılay')
-    other = events(:past).stops.create!(name: 'Elsewhere')
+    stop = add_stop(events(:upcoming), 'Kızılay')
+    other = add_stop(events(:past), 'Elsewhere')
     sign_in_as users(:other_member)
     assert_no_difference 'EventParticipation.count' do
       post event_participations_path(events(:upcoming))
@@ -65,7 +65,7 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'event page shows stop pickers to members and staff' do
-    events(:upcoming).stops.create!(name: 'Kızılay')
+    add_stop(events(:upcoming), 'Kızılay')
     events(:upcoming).update!(self_registration: true)
     sign_in_as users(:other_member)
     get event_path(events(:upcoming))
@@ -74,12 +74,13 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
     get event_path(events(:upcoming))
     assert_select 'select[name="event_participation[event_stop_id]"]'
     get edit_event_path(events(:upcoming))
-    assert_select 'textarea[name="event[stops_text]"]', text: /Kızılay/
+    assert_select 'input[name="event[stop_ids][]"][checked]'
+    assert_select 'label', text: /Kızılay/
   end
 
   test 'member changes own stop, staff can clear it' do
-    a = events(:upcoming).stops.create!(name: 'A')
-    b = events(:upcoming).stops.create!(name: 'B')
+    a = add_stop(events(:upcoming), 'A')
+    b = add_stop(events(:upcoming), 'B')
     p = event_participations(:member_upcoming)
     p.update!(stop: a)
     sign_in_as users(:member)

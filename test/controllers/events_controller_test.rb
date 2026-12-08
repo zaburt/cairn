@@ -48,6 +48,16 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'a.card', text: /Upcoming Hike/
   end
 
+  test 'manager sets stops and leaders and the event page lists the leaders' do
+    sign_in_as users(:manager)
+    stop = Stop.create!(name: 'Kızılay')
+    patch event_path(events(:upcoming)), params: { event: { stop_ids: [ '', stop.id ], leader_ids: [ '', users(:member).id, users(:manager).id ] } }
+    assert_equal [ stop ], events(:upcoming).reload.stops.to_a
+    assert_equal 2, events(:upcoming).leaders.count
+    get event_path(events(:upcoming))
+    assert_select 'p', text: /#{users(:member).name}/
+  end
+
   test 'manager creates an event with labels and announcement' do
     sign_in_as users(:manager)
     assert_difference 'Event.count', 1 do

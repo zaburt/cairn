@@ -1,0 +1,8 @@
+= form_with model: stop, class: "max-w-md" do |f|
+  - if stop.errors.any?
+    .flash.flash-alert= stop.errors.full_messages.to_sentence
+  = f.label :name, class: "field"
+  = f.text_field :name, required: true, autofocus: true, class: "input"
+  .mt-6.flex.gap-2
+    = f.submit class: "btn"
+    = link_to t("common.cancel"), stops_path, class: "btn btn-secondary"

@@ -51,6 +51,6 @@ class EventsController < ApplicationController
   private
     def event_params
       params.require(:event).permit(:name, :starts_at, :ends_at, :event_type_id, :status,
-                                    :registration_deadline, :self_registration, :announcement, :stops_text, label_ids: [])
+                                    :registration_deadline, :self_registration, :announcement, label_ids: [], stop_ids: [], leader_ids: [])
     end
 end

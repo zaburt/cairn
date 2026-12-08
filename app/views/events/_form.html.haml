@@ -23,9 +23,24 @@
         = f.label :registration_deadline, class: "field"
         = datetime_picker f, :registration_deadline
 
-    = f.label :stops_text, class: "field mt-4"
-    = f.text_area :stops_text, rows: 3, class: "input"
-    %p.text-sm.text-muted= t("events.stops_hint")
+    %fieldset.mt-4
+      %legend.field= Event.human_attribute_name(:stops)
+      - if Stop.none?
+        %p.text-sm.text-muted= t("events.no_stops_defined")
+      - else
+        .flex.flex-wrap.gap-3
+          = f.collection_check_boxes :stop_ids, Stop.order(:name), :id, :name do |b|
+            %label.flex.items-center.gap-1
+              = b.check_box
+              = b.text
+        %p.text-sm.text-muted= t("events.stops_hint")
+      = link_to t("nav.stops"), stops_path, class: "text-sm" if can?(:update, Stop)
+
+    = f.label :leader_ids, class: "field mt-4"
+    = f.collection_select :leader_ids, User.active.where.not(role: "guest").order(:name), :id, :name,
+      { include_hidden: false }, { multiple: true, size: 6, class: "input" }
+    %p.text-sm.text-muted= t("events.leaders_hint")
+    = hidden_field_tag "event[leader_ids][]", ""
 
     %label.mt-4.flex.items-center.gap-2
       = f.check_box :self_registration

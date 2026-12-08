@@ -19,6 +19,8 @@ tr:
     events: Etkinlikler
     event_types: Etkinlik türleri
     labels: Etiketler
+    stops: Biniş durakları
+    import: İçe aktar
     dues_rates: Aidat tutarları
     users: Üyeler
     menu: Menü
@@ -114,6 +116,7 @@ tr:
       dues_rate: Aidat tutarı
       dues_entry: Aidat kaydı
       event_stop: Durak
+      stop: Biniş durağı
     errors:
       models:
         user:
@@ -131,7 +134,9 @@ tr:
         status: Durum
         registration_deadline: Kayıt son tarihi
         self_registration: Üyeler kendileri kayıt olabilir
-        stops_text: Biniş durakları
+        stops: Biniş durakları
+        leaders: Etkinlik sorumluları
+        leader_ids: Etkinlik sorumluları
         announcement: Duyuru
         labels: Etiketler
         financial_status: Mali durum
@@ -179,7 +184,9 @@ tr:
         other: "%{count} gün sonra"
       ongoing: Şu an devam ediyor
       ended: Sona erdi
-    stops_hint: Her satıra bir durak. Etkinliğin durağı yoksa boş bırakın.
+    stops_hint: Etkinliğin duraklarını seçin; durağı yoksa boş bırakın.
+    no_stops_defined: Henüz biniş durağı tanımlanmadı.
+    leaders_hint: Birden fazla seçmek için Ctrl (veya Cmd) tuşuna basılı tutun.
     statuses:
       draft: Taslak
       published: Yayında
@@ -230,6 +237,52 @@ tr:
       title: Yeni etiket
     edit:
       title: Etiketi düzenle
+  imports:
+    no_file: İçe aktarılacak bir CSV dosyası seçin.
+    invalid:
+      too_big: Dosya çok büyük (en fazla 2 MB).
+      too_many_rows: Dosyada çok fazla satır var (en fazla 2000).
+      encoding: Dosya UTF-8 kodlamalı olmalı.
+      malformed: Dosya geçerli bir CSV değil.
+    kinds:
+      users: Üyeler
+      events: Etkinlikler
+    new:
+      title: İçe aktar
+      intro: Üyeleri veya etkinlikleri bir CSV dosyasından toplu olarak oluşturun. Yalnızca root içe aktarabilir.
+      kind: Ne içe aktarılacak
+      file: CSV dosyası
+      file_hint: UTF-8 ve başlık satırlı olmalı. Noktalı virgül veya virgülle ayrılmış olabilir; tablo programı çıktısı uygundur.
+      dry_run: Yalnızca önizleme - dosyayı hiçbir şey kaydetmeden kontrol et
+      submit: İçe aktar
+      template: "%{kind} şablonu"
+      columns: Sütunlar
+      notes: "Tarihler: 31/12/2026 09:00, 31.12.2026 veya 2026-12-31. Bir hücrede birden çok etiket, durak veya sorumlu | ile ayrılır. Sorumlular kullanıcı adıdır. Henüz olmayan etkinlik türleri, etiketler ve duraklar oluşturulur. Zaten kayıtlı üyeler (kullanıcı adı, e-posta veya TC kimlik no) reddedilir. Boş bırakılan parola otomatik üretilir ve üye ilk girişte değiştirmek zorundadır."
+      preview_ok:
+        one: "Sorun yok: %{count} satır oluşturulacak. Kaydetmek için önizleme işaretini kaldırın."
+        other: "Sorun yok: %{count} satır oluşturulacak. Kaydetmek için önizleme işaretini kaldırın."
+      imported:
+        one: "%{count} satır içe aktarıldı."
+        other: "%{count} satır içe aktarıldı."
+      failed:
+        one: "Hiçbir şey aktarılmadı: %{count} satırda sorun var."
+        other: "Hiçbir şey aktarılmadı: %{count} satırda sorun var."
+      line: "Satır %{number}"
+      passwords: Geçici parolalar
+      passwords_hint: Yalnızca bir kez gösterilir. Üyelerle paylaşın; ilk girişte değiştirmeleri gerekir.
+  stops:
+    created: Biniş durağı oluşturuldu.
+    updated: Biniş durağı güncellendi.
+    destroyed: Biniş durağı silindi.
+    in_use: Bu durak etkinliklerde kullanılıyor, silinemez.
+    index:
+      title: Biniş durakları
+      new: Yeni biniş durağı
+      empty: Henüz biniş durağı yok.
+    new:
+      title: Yeni biniş durağı
+    edit:
+      title: Biniş durağını düzenle
   participations:
     title: Katılımınız
     list: Katılımcılar
@@ -283,6 +336,7 @@ tr:
       from: Başlangıç
       to: Bitiş
       labels: Etiketler
+      leaders: Etkinlik sorumlusu
       member: Üye
       status: Durum
     members:

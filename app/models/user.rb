@@ -13,6 +13,7 @@ class User < ApplicationRecord
   has_one_attached :gravatar do |attachable|
     attachable.variant :thumb, resize_to_fill: [ 128, 128 ]
   end
+  has_many :event_leaders, dependent: :destroy
   has_many :event_participations, dependent: :restrict_with_exception
   has_many :events, through: :event_participations
   has_many :dues_entries, dependent: :restrict_with_exception

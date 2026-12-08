@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -74,6 +74,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000002) do
     t.index ["year"], name: "index_dues_rates_on_year", unique: true
   end
 
+  create_table "event_leaders", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "user_id"], name: "index_event_leaders_on_event_id_and_user_id", unique: true
+    t.index ["event_id"], name: "index_event_leaders_on_event_id"
+    t.index ["user_id"], name: "index_event_leaders_on_user_id"
+  end
+
   create_table "event_participations", force: :cascade do |t|
     t.bigint "event_id", null: false
     t.bigint "user_id", null: false
@@ -94,11 +104,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000002) do
 
   create_table "event_stops", force: :cascade do |t|
     t.bigint "event_id", null: false
-    t.string "name", null: false
-    t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "stop_id", null: false
+    t.index ["event_id", "stop_id"], name: "index_event_stops_on_event_id_and_stop_id", unique: true
     t.index ["event_id"], name: "index_event_stops_on_event_id"
+    t.index ["stop_id"], name: "index_event_stops_on_stop_id"
   end
 
   create_table "event_types", force: :cascade do |t|
@@ -151,6 +162,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000002) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "stops", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_stops_on_lower_name", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "login", null: false
     t.string "email"
@@ -181,10 +199,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000002) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "dues_entries", "users"
   add_foreign_key "dues_entries", "users", column: "created_by_id"
+  add_foreign_key "event_leaders", "events"
+  add_foreign_key "event_leaders", "users"
   add_foreign_key "event_participations", "event_stops", on_delete: :nullify
   add_foreign_key "event_participations", "events"
   add_foreign_key "event_participations", "users"
   add_foreign_key "event_stops", "events"
+  add_foreign_key "event_stops", "stops"
   add_foreign_key "events", "event_types"
   add_foreign_key "events", "users", column: "created_by_id"
   add_foreign_key "labels", "users"

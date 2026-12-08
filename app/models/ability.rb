@@ -18,7 +18,7 @@ class Ability
 
     def manager_rules(_user)
       can :list, User
-      can :manage, [ Event, EventType, Label, EventParticipation, DuesEntry ]
+      can :manage, [ Event, EventType, Label, Stop, EventParticipation, DuesEntry ]
       can :read, :reports
       cannot :destroy, Event
       can [ :read, :view_private, :update, :deactivate, :reset_password ], User, role: %w[manager member guest]
@@ -42,6 +42,6 @@ class Ability
 
     def read_catalog
       can :read, Event, status: %w[published cancelled]
-      can :read, [ EventType, Label ]
+      can :read, [ EventType, Label, Stop ]
     end
 end

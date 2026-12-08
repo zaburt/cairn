@@ -10,8 +10,8 @@ class EventParticipationsController < ApplicationController
     authorize! :create, participation
     return redirect_to @event, alert: t('participations.closed') unless staff? || @event.registration_open?
 
-    stop = @event.stops.find_by(id: params[:stop_id])
-    return redirect_to @event, alert: t('participations.stop_required') if stop.nil? && @event.stops.any? && !staff?
+    stop = @event.event_stops.find_by(id: params[:stop_id])
+    return redirect_to @event, alert: t('participations.stop_required') if stop.nil? && @event.event_stops.any? && !staff?
 
     participation.stop = stop
     if participation.new_record?
@@ -43,8 +43,8 @@ class EventParticipationsController < ApplicationController
     event = @participation.event
     return redirect_to event, alert: t('participations.closed') unless staff? || event.before_deadline?
 
-    stop = event.stops.find_by(id: params[:stop_id])
-    return redirect_to event, alert: t('participations.stop_required') if stop.nil? && event.stops.any? && !staff?
+    stop = event.event_stops.find_by(id: params[:stop_id])
+    return redirect_to event, alert: t('participations.stop_required') if stop.nil? && event.event_stops.any? && !staff?
 
     @participation.update!(stop: stop)
     redirect_to event, notice: t('participations.updated')

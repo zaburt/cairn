@@ -9,6 +9,14 @@ class ReportTest < ActiveSupport::TestCase
     assert_equal 1, stats['member'].no_show_count
   end
 
+  test 'leader filter limits events and the participations counted' do
+    events(:past).update!(leader_ids: [ users(:manager).id ])
+    report = Report.new(leader_ids: [ users(:manager).id ])
+    assert_equal [ events(:past).id ], report.event_stats.map(&:id)
+    assert_equal 1, report.member_stats.index_by(&:login)['other'].attended_count
+    assert_empty Report.new(leader_ids: [ users(:member).id ]).event_stats
+  end
+
   test 'attendance rate ignores cancelled and registered entries' do
     assert_equal 1.0, stats['other'].attendance_rate
     assert_equal 0.0, stats['member'].attendance_rate

@@ -25,14 +25,31 @@ class EventTest < ActiveSupport::TestCase
     assert_equal custom, e.registration_deadline
   end
 
-  test 'stops_text keeps existing stops by name, adds new ones and drops removed ones' do
+  test 'stops are picked from the shared list and removing one unlinks its participants' do
     e = events(:upcoming)
-    e.update!(stops_text: "Kızılay\nBatıkent\n\n Kızılay ")
-    assert_equal %w[Kızılay Batıkent], e.reload.stops.map(&:name)
-    kizilay = e.stops.first
-    e.update!(stops_text: "Batıkent\nÇayyolu")
-    assert_equal %w[Batıkent Çayyolu], e.reload.stops.map(&:name)
-    assert_not EventStop.exists?(kizilay.id)
+    kizilay = Stop.create!(name: 'Kızılay')
+    batikent = Stop.create!(name: 'Batıkent')
+    e.update!(stop_ids: [ kizilay.id, batikent.id ])
+    assert_equal %w[Batıkent Kızılay], e.reload.stop_options.map(&:name)
+    participation = event_participations(:member_upcoming)
+    participation.update!(stop: e.event_stops.find_by!(stop: kizilay))
+    e.update!(stop_ids: [ batikent.id ])
+    assert_nil participation.reload.stop
+    assert Stop.exists?(kizilay.id)
+  end
+
+  test 'a stop in use cannot be deleted and names are unique ignoring case' do
+    stop = Stop.create!(name: 'Kızılay')
+    add_stop(events(:upcoming), 'Kızılay')
+    assert_not stop.destroy
+    assert_not Stop.new(name: 'kızılay').valid?
+  end
+
+  test 'with_leaders finds events led by any of the given people' do
+    events(:upcoming).update!(leader_ids: [ users(:manager).id, users(:member).id ])
+    assert_includes Event.with_leaders([ users(:member).id ]), events(:upcoming)
+    assert_not_includes Event.with_leaders([ users(:member).id ]), events(:past)
+    assert_equal Event.count, Event.with_leaders([]).count
   end
 
   test 'completed is derived from a published event being over' do

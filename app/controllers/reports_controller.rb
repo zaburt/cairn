@@ -68,13 +68,15 @@ class ReportsController < ApplicationController
 
   private
     def build_report
-      @report = Report.new(params.permit(:q, :from, :to, event_type_ids: [], user_ids: [], statuses: [], label_ids: []))
+      @report = Report.new(params.permit(:q, :from, :to, event_type_ids: [], user_ids: [], statuses: [], label_ids: [],
+                                                         leader_ids: []))
     end
 
     def load_filter_options
       @event_types = EventType.order(:name)
       @labels = Label.order(:name)
       @members = User.order(:name)
+      @leaders = User.where(id: EventLeader.select(:user_id)).order(:name)
     end
 
     def send_csv(name, headers, rows)

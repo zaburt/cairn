@@ -11,6 +11,9 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # Adds a (shared) boarding stop to an event and returns the EventStop row.
+    def add_stop(event, name)
+      event.event_stops.create!(stop: Stop.find_or_create_by!(name: name))
+    end
   end
 end

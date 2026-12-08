@@ -2,7 +2,7 @@ require 'csv'
 
 # Report queries over participations. Only `attended` counts as joining an event.
 class Report
-  attr_reader :q, :from, :to, :event_type_ids, :label_ids, :user_ids, :statuses
+  attr_reader :q, :from, :to, :event_type_ids, :label_ids, :leader_ids, :user_ids, :statuses
 
   def initialize(params = {})
     params = params.to_h.with_indifferent_access
@@ -11,6 +11,7 @@ class Report
     @to = parse_date(params[:to])
     @event_type_ids = Array(params[:event_type_ids]).compact_blank.map(&:to_i)
     @label_ids = Array(params[:label_ids]).compact_blank.map(&:to_i)
+    @leader_ids = Array(params[:leader_ids]).compact_blank.map(&:to_i)
     @user_ids = Array(params[:user_ids]).compact_blank.map(&:to_i)
     @statuses = Array(params[:statuses]) & EventParticipation::STATUSES
   end
@@ -26,6 +27,7 @@ class Report
     scope = scope.where('events.starts_at <= ?', to.end_of_day) if to
     scope = scope.where(events: { event_type_id: event_type_ids }) if event_type_ids.any?
     scope = scope.where(events: { id: Event.with_labels(label_ids).select(:id) }) if label_ids.any?
+    scope = scope.where(events: { id: Event.with_leaders(leader_ids).select(:id) }) if leader_ids.any?
     scope = scope.where(user_id: user_ids) if user_ids.any?
     scope = scope.where(status: statuses) if with_statuses && statuses.any?
     scope
@@ -53,6 +55,7 @@ class Report
     scope = scope.where('events.starts_at <= ?', to.end_of_day) if to
     scope = scope.where(event_type_id: event_type_ids) if event_type_ids.any?
     scope = scope.where(id: Event.with_labels(label_ids).select(:id)) if label_ids.any?
+    scope = scope.where(id: Event.with_leaders(leader_ids).select(:id)) if leader_ids.any?
     scope
   end
 
