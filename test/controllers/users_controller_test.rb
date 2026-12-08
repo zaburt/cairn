@@ -10,27 +10,27 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:root)
     get users_path, params: { q: 'mel' }
     assert_response :success
-    assert_select 'td a', 'Mel Member'
-    assert_select 'td a', text: 'Gus Guest', count: 0
+    assert_select 'li a', 'Mel Member'
+    assert_select 'li a', text: 'Gus Guest', count: 0
   end
 
   test 'sorting is done in the database and limited to known columns' do
     sign_in_as users(:root)
     get users_path, params: { sort: 'name', dir: 'desc' }
-    names = css_select('tbody tr td:first-child').map(&:text)
+    names = css_select('.card li > a:not(.avatar)').map(&:text)
     assert_equal names.sort.reverse, names
     get users_path, params: { sort: 'password_digest; drop table users' }
     assert_response :success
-    assert_select 'th a.sort-link[aria-sort=ascending]', 1
+    assert_select 'a.sort-link[aria-sort=ascending]', 1
   end
 
   test 'page size is limited to the offered choices' do
     55.times { |i| User.create!(login: "bulk#{i}", name: "Bulk #{i}", password: 'password1') }
     sign_in_as users(:root)
     get users_path, params: { limit: 100_000 }
-    assert_select 'tbody tr', 50
+    assert_select '.card li', 50
     get users_path, params: { limit: 25 }
-    assert_select 'tbody tr', 25
+    assert_select '.card li', 25
   end
 
   test 'chosen page size is remembered for later visits' do
@@ -38,20 +38,20 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:root)
     get users_path, params: { limit: 25 }
     get users_path
-    assert_select 'tbody tr', 25
+    assert_select '.card li', 25
     assert_equal 25, users(:root).reload.page_size
   end
 
   test 'row links leave the results frame so detail pages load' do
     sign_in_as users(:root)
     get users_path
-    assert_select 'tbody td a[data-turbo-frame=_top]', minimum: 1
+    assert_select '.card li a[data-turbo-frame=_top]', minimum: 1
   end
 
   test 'several roles can be selected at once' do
     sign_in_as users(:root)
     get users_path, params: { role: %w[manager guest] }
-    roles = css_select('tbody tr td:nth-child(3)').map(&:text).uniq.sort
+    roles = css_select('.card li .chip-type').map(&:text).uniq.sort
     assert_equal [ I18n.t('roles.guest'), I18n.t('roles.manager') ].sort, roles
   end
 
@@ -66,7 +66,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     55.times { |i| User.create!(login: "bulk#{i}", name: "Bulk #{i}", password: 'password1') }
     sign_in_as users(:root)
     get users_path
-    assert_select 'tbody tr', 50
+    assert_select '.card li', 50
     assert_select 'nav.pagy'
     get users_path, params: { page: 2 }
     assert_response :success

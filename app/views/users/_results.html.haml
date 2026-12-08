@@ -1,21 +1,22 @@
 = filter_chips q: [ :q, params[:q] ], role: [ :role, (Array(params[:role]) & User::ROLES).map { |r| t("roles.#{r}") }.presence&.join(", ") ],
   active: [ :active, ({ "1" => t("users.index.active"), "0" => t("users.index.inactive") }[params[:active]]) ]
 
-%table.table
-  %thead
-    %tr
-      %th= sort_link "name", User.human_attribute_name(:name)
-      %th= sort_link "login", User.human_attribute_name(:login)
-      %th= sort_link "role", User.human_attribute_name(:role)
-      %th= sort_link "active", t("users.index.status")
-  %tbody
+.mb-2.flex.flex-wrap.items-center.gap-3.text-sm
+  %span.text-muted= t("common.sort_by")
+  = sort_link "name", User.human_attribute_name(:name)
+  = sort_link "login", User.human_attribute_name(:login)
+  = sort_link "role", User.human_attribute_name(:role)
+  = sort_link "active", t("users.index.status")
+
+.card
+  %ul.divide-y.list-plain
     - @users.each do |user|
-      %tr
-        %td= link_to user.name, user, data: { turbo_frame: "_top" }
-        %td= user.login
-        %td= t("roles.#{user.role}")
-        %td
-          %span.chip{class: user.active? ? "chip-attended" : "chip-draft"}= user.active? ? t("users.index.active") : t("users.index.inactive")
+      %li.py-2.flex.flex-wrap.items-center.gap-2
+        = avatar_for(user, :sm)
+        = link_to user.name, user, data: { turbo_frame: "_top" }
+        %span.text-sm.text-muted= user.login
+        %span.chip.chip-type= t("roles.#{user.role}")
+        %span.chip{class: user.active? ? "chip-attended" : "chip-draft"}= user.active? ? t("users.index.active") : t("users.index.inactive")
 
 .mt-4
   = @pagy.series_nav.html_safe if @pagy.last > 1

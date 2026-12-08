@@ -97,3 +97,8 @@ Event.where(status: 'published').find_each do |event|
   event.stops = stops.first(3 + (event.id % 3)) if event.event_stops.empty?
   event.leaders = leaders if event.event_leaders.empty?
 end
+
+# Yearly membership dues rates.
+{ 2024 => 600, 2025 => 750, Date.current.year => 900 }.each do |year, amount|
+  DuesRate.find_or_create_by!(year: year) { |r| r.amount = amount }
+end

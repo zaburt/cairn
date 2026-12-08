@@ -3,6 +3,7 @@ en:
     name: Cairn
     tagline: Every hike leaves a stone.
   common:
+    sort_by: Sort by
     no_results: No results
     per_page: Rows per page
     clear_filters: Clear filters

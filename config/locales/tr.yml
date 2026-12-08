@@ -5,6 +5,7 @@ tr:
     name: Cairn
     tagline: Her yürüyüş bir taş bırakır.
   common:
+    sort_by: Sırala
     no_results: Sonuç yok
     per_page: Sayfa başına satır
     clear_filters: Filtreleri temizle
