@@ -1,4 +1,5 @@
 require 'csv'
+require 'roo'
 
 # Bulk import of users or events from a CSV file. The whole file is applied in one transaction:
 # any row error, or a dry run, rolls everything back so nothing is half imported.
@@ -51,18 +52,43 @@ class Importer
     def parse(data)
       raise InvalidFile, 'too_big' if data.bytesize > MAX_BYTES
 
+      rows = data.byteslice(0, 2) == 'PK' ? rows_from_xlsx(data) : rows_from_csv(data)
+      raise InvalidFile, 'too_many_rows' if rows.size > MAX_ROWS
+
+      rows
+    end
+
+    def rows_from_csv(data)
       text = data.dup.force_encoding('UTF-8').delete_prefix("\uFEFF")
       raise InvalidFile, 'encoding' unless text.valid_encoding?
 
       first = text.lines.first.to_s
       separator = first.count(';') >= first.count(',') ? ';' : ','
-      rows = CSV.parse(text, headers: true, col_sep: separator, skip_blanks: true,
-                             header_converters: ->(h) { h.to_s.strip.downcase }).map { |r| r.to_h.transform_values { |v| v.to_s.strip } }
-      raise InvalidFile, 'too_many_rows' if rows.size > MAX_ROWS
-
-      rows
+      CSV.parse(text, headers: true, col_sep: separator, skip_blanks: true,
+                      header_converters: ->(h) { h.to_s.strip.downcase }).map { |r| r.to_h.transform_values { |v| v.to_s.strip } }
     rescue CSV::MalformedCSVError
       raise InvalidFile, 'malformed'
+    end
+
+    def rows_from_xlsx(data)
+      Tempfile.create([ 'import', '.xlsx' ], binmode: true) do |file|
+        file.write(data)
+        file.flush
+        lines = Roo::Excelx.new(file.path).sheet(0).to_a.reject { |r| r.all?(&:blank?) }
+        headers = (lines.shift || []).map { |h| h.to_s.strip.downcase }
+        lines.map { |line| headers.zip(line.map { |v| cell_text(v) }).to_h.except('') }
+      end
+    rescue Zip::Error, ArgumentError, IOError, RuntimeError
+      raise InvalidFile, 'malformed'
+    end
+
+    def cell_text(value)
+      case value
+      when DateTime, Time then value.strftime('%Y-%m-%d %H:%M')
+      when Date then value.strftime('%Y-%m-%d')
+      when Float then value == value.to_i ? value.to_i.to_s : value.to_s
+      else value.to_s.strip
+      end
     end
 
     def import_row(row, line)

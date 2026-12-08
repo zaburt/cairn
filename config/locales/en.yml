@@ -222,20 +222,20 @@ en:
     edit:
       title: Edit label
   imports:
-    no_file: Choose a CSV file to import.
+    no_file: Choose a CSV or Excel (.xlsx) file to import.
     invalid:
       too_big: The file is too large (2 MB at most).
       too_many_rows: The file has too many rows (2000 at most).
       encoding: The file must be UTF-8 encoded.
-      malformed: The file is not a valid CSV.
+      malformed: The file is not a valid CSV or Excel file.
     kinds:
       users: Members
       events: Events
     new:
       title: Import
-      intro: Create members or events in bulk from a CSV file. Only root can import.
+      intro: Create members or events in bulk from a CSV or Excel file. Only root can import.
       kind: What to import
-      file: CSV file
+      file: CSV or Excel (.xlsx) file
       file_hint: UTF-8, with a header row. Semicolon or comma separated, so a spreadsheet export works.
       dry_run: Preview only - check the file without saving anything
       submit: Import

@@ -52,6 +52,18 @@ class ImporterTest < ActiveSupport::TestCase
     end
   end
 
+  test 'imports xlsx files with numeric and date cells' do
+    result = import('users', file_fixture('import_users.xlsx').binread)
+    assert result.ok?, result.errors.inspect
+    user = User.find_by!(login: 'xlsxk')
+    assert_equal '5551234567', user.phone
+    assert_equal Date.new(2024, 1, 15), user.membership_started_on
+  end
+
+  test 'rejects corrupt xlsx files' do
+    assert_raises(Importer::InvalidFile) { Importer.new('users', 'PK not a zip', creator: users(:root)) }
+  end
+
   test 'rejects files that are too big or not csv text' do
     assert_raises(Importer::InvalidFile) { Importer.new('users', "\xFF\xFE", creator: users(:root)) }
     assert_raises(Importer::InvalidFile) { Importer.new('nope', 'a', creator: users(:root)) }

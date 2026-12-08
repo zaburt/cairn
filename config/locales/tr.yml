@@ -238,20 +238,20 @@ tr:
     edit:
       title: Etiketi düzenle
   imports:
-    no_file: İçe aktarılacak bir CSV dosyası seçin.
+    no_file: İçe aktarılacak bir CSV veya Excel (.xlsx) dosyası seçin.
     invalid:
       too_big: Dosya çok büyük (en fazla 2 MB).
       too_many_rows: Dosyada çok fazla satır var (en fazla 2000).
       encoding: Dosya UTF-8 kodlamalı olmalı.
-      malformed: Dosya geçerli bir CSV değil.
+      malformed: Dosya geçerli bir CSV veya Excel dosyası değil.
     kinds:
       users: Üyeler
       events: Etkinlikler
     new:
       title: İçe aktar
-      intro: Üyeleri veya etkinlikleri bir CSV dosyasından toplu olarak oluşturun. Yalnızca root içe aktarabilir.
+      intro: Üyeleri veya etkinlikleri bir CSV veya Excel dosyasından toplu olarak oluşturun. Yalnızca root içe aktarabilir.
       kind: Ne içe aktarılacak
-      file: CSV dosyası
+      file: CSV veya Excel (.xlsx) dosyası
       file_hint: UTF-8 ve başlık satırlı olmalı. Noktalı virgül veya virgülle ayrılmış olabilir; tablo programı çıktısı uygundur.
       dry_run: Yalnızca önizleme - dosyayı hiçbir şey kaydetmeden kontrol et
       submit: İçe aktar

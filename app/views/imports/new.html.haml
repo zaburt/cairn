@@ -7,7 +7,7 @@
     = f.select :kind, Importer::KINDS.map { |k| [ t("imports.kinds.#{k}"), k ] }, { selected: @kind }, class: "input"
 
     = f.label :file, t(".file"), class: "field mt-4"
-    = f.file_field :file, accept: ".csv,text/csv", required: true, class: "input"
+    = f.file_field :file, accept: ".csv,.xlsx,text/csv", required: true, class: "input"
     %p.text-sm.text-muted= t(".file_hint")
 
     %label.mt-4.flex.items-center.gap-2
