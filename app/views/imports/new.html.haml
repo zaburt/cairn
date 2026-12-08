@@ -1,33 +1,46 @@
 %h1= t(".title")
 %p.page-sub= t(".intro")
 
-.card.max-w-2xl
-  = form_with url: imports_path, multipart: true do |f|
-    = f.label :kind, t(".kind"), class: "field"
-    = f.select :kind, Importer::KINDS.map { |k| [ t("imports.kinds.#{k}"), k ] }, { selected: @kind }, class: "input"
+= form_with url: imports_path, multipart: true, class: "import-steps" do |f|
+  %section.card.import-step
+    %h2
+      %span.step-no 1
+      = t(".step_kind")
+    .kind-tiles
+      - Importer::KINDS.each do |kind|
+        %label.kind-tile
+          = radio_button_tag :kind, kind, @kind == kind
+          %span.kind-body
+            %strong= t("imports.kinds.#{kind}")
+            %span.text-sm.text-muted= t(".kind_hint.#{kind}")
+            %span.kind-columns
+              - (kind == "users" ? Importer::USER_COLUMNS : Importer::EVENT_COLUMNS).each do |column|
+                %code= column
+            = link_to t(".template", kind: t("imports.kinds.#{kind}")), template_imports_path(kind: kind), class: "text-sm"
 
-    = f.label :file, t(".file"), class: "field mt-4"
-    = f.file_field :file, accept: ".csv,.xlsx,text/csv", required: true, class: "input"
-    %p.text-sm.text-muted= t(".file_hint")
+  %section.card.import-step
+    %h2
+      %span.step-no 2
+      = t(".step_file")
+    .dropzone{data: {controller: "filename", action: "dragover->filename#over dragleave->filename#leave drop->filename#drop"}}
+      = f.file_field :file, accept: ".csv,.xlsx,text/csv", required: true, data: {filename_target: "input", action: "filename#change"}
+      %span.drop-icon{aria: {hidden: "true"}} ⇪
+      %strong{data: {filename_target: "label", empty: t(".drop")}}= t(".drop")
+      %span.text-sm.text-muted= t(".file_hint")
 
-    %label.mt-4.flex.items-center.gap-2
+  %section.card.import-step
+    %h2
+      %span.step-no 3
+      = t(".step_go")
+    %label.flex.items-center.gap-2
       = check_box_tag :dry_run, "1", @result ? @result.dry_run : true
       = t(".dry_run")
-
-    .mt-6.flex.flex-wrap.gap-2
+    %p.text-sm.text-muted.mt-2= t(".notes")
+    .mt-4
       = f.submit t(".submit"), class: "btn"
-      - Importer::KINDS.each do |kind|
-        = link_to t(".template", kind: t("imports.kinds.#{kind}")), template_imports_path(kind: kind), class: "btn btn-secondary"
-
-  %h2= t(".columns")
-  - Importer::KINDS.each do |kind|
-    %p.text-sm
-      %strong= t("imports.kinds.#{kind}")
-      \: #{(kind == "users" ? Importer::USER_COLUMNS : Importer::EVENT_COLUMNS).join(", ")}
-  %p.text-sm.text-muted= t(".notes")
 
 - if @result
-  .card.max-w-2xl.mt-4
+  %section.card.import-step.mt-4
     - if @result.ok?
       %p.flash.flash-notice= t(@result.dry_run ? ".preview_ok" : ".imported", count: @result.created)
       - if @result.passwords.any?
@@ -46,5 +59,5 @@
         %tbody
           - @result.errors.first(100).each do |line, message|
             %tr
-              %td= t(".line", number: line)
+              %td.nowrap= t(".line", number: line)
               %td= message

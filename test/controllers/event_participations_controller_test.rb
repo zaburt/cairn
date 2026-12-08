@@ -39,6 +39,20 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
     assert EventParticipation.exists?(user: user, event: events(:upcoming))
   end
 
+  test 'new person dialog takes optional fields and a boarding stop' do
+    sign_in_as users(:manager)
+    event = events(:upcoming)
+    stop = add_stop(event, 'Ulus')
+    assert_difference 'User.count', 1 do
+      post person_event_participations_path(event),
+           params: { person: { name: 'Kemal Aras', email: 'kemal@example.org', phone: '', membership_number: 'M77' }, stop_id: stop.id }
+    end
+    user = User.find_by!(name: 'Kemal Aras')
+    assert_equal 'M77', user.membership_number
+    assert_nil user.phone
+    assert_equal stop, event.event_participations.find_by!(user: user).stop
+  end
+
   test 'invalid new person creates nothing and members cannot use it' do
     sign_in_as users(:manager)
     assert_no_difference [ 'User.count', 'EventParticipation.count' ] do
@@ -74,8 +88,7 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
     get event_path(events(:upcoming))
     assert_select 'select[name="event_participation[event_stop_id]"]'
     get edit_event_path(events(:upcoming))
-    assert_select 'input[name="event[stop_ids][]"][checked]'
-    assert_select 'label', text: /Kızılay/
+    assert_select 'select[multiple][data-controller="picker"][name="event[stop_ids][]"] option[selected]', text: 'Kızılay'
   end
 
   test 'member changes own stop, staff can clear it' do

@@ -3,6 +3,7 @@ en:
     name: Cairn
     tagline: Every hike leaves a stone.
   common:
+    no_results: No results
     per_page: Rows per page
     clear_filters: Clear filters
     save: Save
@@ -170,7 +171,7 @@ en:
       ended: Ended
     stops_hint: Pick the stops for this event, or none if it has no stops.
     no_stops_defined: No boarding stops defined yet.
-    leaders_hint: Hold Ctrl (or Cmd) to pick several.
+    leaders_hint: Type to search and tap names to add several people.
     statuses:
       draft: Draft
       published: Published
@@ -233,6 +234,13 @@ en:
       events: Events
     new:
       title: Import
+      step_kind: What are you importing?
+      step_file: Choose the file
+      step_go: Check and import
+      drop: Click to choose a file, or drop it here
+      kind_hint:
+        users: Members with their details
+        events: Events with type, labels, stops and leaders
       intro: Create members or events in bulk from a CSV or Excel file. Only root can import.
       kind: What to import
       file: CSV or Excel (.xlsx) file
@@ -296,6 +304,8 @@ en:
     no_stop: No stop
     stop_required: Choose a boarding stop.
     new_person: Not in the list? Add a new person
+    new_person_title: Add a new person
+    new_person_hint: "Only the name is required. They are added as a guest and registered for this event; you can complete the profile later."
     person_added: "%{name} was added and registered."
     statuses:
       registered: Registered

@@ -104,20 +104,17 @@ module ApplicationHelper
                                                                                   end)
   end
 
-  # Chips for the active filters; each removes its own parameter. Cleared with a full visit so the form resets.
-  # Checkbox dropdown that submits with the surrounding autosubmit form; name is posted as name[].
+  def picker_data = { controller: 'picker', picker_no_results_value: t('common.no_results') }
+
+  # Searchable chip picker that submits with the surrounding autosubmit form; name is posted as name[].
   def multi_select(name, label, options, selected)
-    selected = Array(selected).map(&:to_s)
-    summary = tag.summary(safe_join([ tag.span(label), tag.span(selected.size, class: 'multi-count', hidden: selected.empty?) ], ' '))
-    items = options.map do |text, value|
-      tag.label(safe_join([ check_box_tag("#{name}[]", value, selected.include?(value.to_s), id: nil,
-                                                                                             data: { action: 'change->autosubmit#change change->multiselect#update' }),
-                            tag.span(text) ]), class: 'multi-item')
-    end
-    tag.details(safe_join([ summary, tag.div(safe_join(items), class: 'multi-panel') ]), class: 'multi',
-                                                                                         data: { controller: 'multiselect' })
+    select = select_tag("#{name}[]", options_for_select(options, Array(selected).map(&:to_s)), multiple: true, id: nil, placeholder: label,
+                                                                                               'aria-label': label,
+                                                                                               data: picker_data.merge(action: 'change->autosubmit#change'))
+    tag.div(select, class: 'picker-field')
   end
 
+  # Chips for the active filters; each removes its own parameter. Cleared with a full visit so the form resets.
   def filter_chips(filters)
     active = filters.select { |_, (_, value)| value.present? }
     return if active.empty?

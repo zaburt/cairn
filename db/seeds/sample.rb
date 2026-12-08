@@ -40,6 +40,8 @@ now = Time.current.change(min: 0)
   end
 end
 
+stops = %w[Kızılay Batıkent Ulus Çayyolu Eryaman Tunalı].map { |name| Stop.find_or_create_by!(name: name) }
+
 # Valid-format Turkish ID numbers (fake): d10 and d11 are computed from the first nine digits.
 def fake_tckn(seed)
   d = (100_000_000 + (seed * 7_919)).digits.reverse.first(9)
@@ -87,4 +89,11 @@ Event.find_each do |event|
       p.notes = 'Brings a friend' if i == 2 && status != 'cancelled'
     end
   end
+end
+
+# Boarding stops and event leaders for the upcoming and recent published events.
+leaders = [ User.find_by_login('deniz.koc'), admin ].compact.uniq
+Event.where(status: 'published').find_each do |event|
+  event.stops = stops.first(3 + (event.id % 3)) if event.event_stops.empty?
+  event.leaders = leaders if event.event_leaders.empty?
 end

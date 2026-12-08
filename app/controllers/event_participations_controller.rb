@@ -54,12 +54,12 @@ class EventParticipationsController < ApplicationController
   # password is set) and registers them for the event.
   def person
     authorize! :update, EventParticipation
-    attrs = params.require(:person).permit(:name, :phone, :id_number)
+    attrs = params.require(:person).permit(:name, :phone, :id_number, :email, :membership_number, :license_number).transform_values(&:presence)
     user = User.new(attrs.merge(role: 'guest', login: User.unique_login_for(attrs[:name]),
                                 password: SecureRandom.base64(24), must_change_password: true))
     authorize! :create, user
     saved = User.transaction do
-      user.save && @event.event_participations.create!(user: user)
+      user.save && @event.event_participations.create!(user: user, stop: @event.event_stops.find_by(id: params[:stop_id]))
     end
     if saved
       redirect_to @event, notice: t('participations.person_added', name: user.name)

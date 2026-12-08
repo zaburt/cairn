@@ -74,10 +74,35 @@
       = form_with url: candidates_event_participations_path(@event), method: :get, class: "mt-4", data: { controller: "autosubmit", turbo_frame: "candidates" } do |f|
         = f.search_field :q, placeholder: t("participations.find_user"), autocomplete: "off", class: "input max-w-xs", data: { action: "input->autosubmit#type" }
       %turbo-frame#candidates
-      %details.mt-4
-        %summary.cursor-pointer= t("participations.new_person")
-        = form_with scope: :person, url: person_event_participations_path(@event), class: "mt-2 max-w-sm", data: { turbo_frame: "_top" } do |f|
-          = f.text_field :name, required: true, placeholder: User.human_attribute_name(:name), class: "input"
-          = f.telephone_field :phone, placeholder: User.human_attribute_name(:phone), class: "input mt-2"
-          = f.text_field :id_number, inputmode: "numeric", maxlength: 11, placeholder: User.human_attribute_name(:id_number), class: "input mt-2"
-          = f.submit t("participations.add"), class: "btn mt-2"
+      %div.mt-4{data: {controller: "dialog"}}
+        %button.btn.btn-secondary{type: "button", data: {action: "dialog#open"}}= t("participations.new_person")
+        %dialog.modal{data: {dialog_target: "dialog", action: "click->dialog#backdrop"}}
+          = form_with scope: :person, url: person_event_participations_path(@event), class: "modal-body", data: {turbo_frame: "_top"} do |f|
+            %h2.text-xl.font-bold.mb-3= t("participations.new_person_title")
+            .form-grid
+              %div.full
+                = f.label :name, User.human_attribute_name(:name), class: "field"
+                = f.text_field :name, required: true, class: "input", data: {dialog_target: "focus"}
+              %div
+                = f.label :phone, User.human_attribute_name(:phone), class: "field"
+                = f.telephone_field :phone, class: "input"
+              %div
+                = f.label :id_number, User.human_attribute_name(:id_number), class: "field"
+                = f.text_field :id_number, inputmode: "numeric", maxlength: 11, class: "input"
+              %div
+                = f.label :email, User.human_attribute_name(:email), class: "field"
+                = f.email_field :email, class: "input"
+              %div
+                = f.label :membership_number, User.human_attribute_name(:membership_number), class: "field"
+                = f.text_field :membership_number, class: "input"
+              %div
+                = f.label :license_number, User.human_attribute_name(:license_number), class: "field"
+                = f.text_field :license_number, class: "input"
+              - if @event.stop_options.any?
+                %div
+                  = label_tag :stop_id, t("participations.stop"), class: "field"
+                  = select_tag :stop_id, options_from_collection_for_select(@event.stop_options, :id, :name), include_blank: t("participations.no_stop"), class: "input"
+            %p.text-sm.text-muted.mt-2= t("participations.new_person_hint")
+            .mt-4.flex.gap-2
+              = f.submit t("participations.add"), class: "btn"
+              %button.btn.btn-secondary{type: "button", data: {action: "dialog#close"}}= t("common.cancel")

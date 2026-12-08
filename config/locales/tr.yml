@@ -5,6 +5,7 @@ tr:
     name: Cairn
     tagline: Her yürüyüş bir taş bırakır.
   common:
+    no_results: Sonuç yok
     per_page: Sayfa başına satır
     clear_filters: Filtreleri temizle
     save: Kaydet
@@ -186,7 +187,7 @@ tr:
       ended: Sona erdi
     stops_hint: Etkinliğin duraklarını seçin; durağı yoksa boş bırakın.
     no_stops_defined: Henüz biniş durağı tanımlanmadı.
-    leaders_hint: Birden fazla seçmek için Ctrl (veya Cmd) tuşuna basılı tutun.
+    leaders_hint: Aramak için yazın, birden fazla kişi eklemek için adlara dokunun.
     statuses:
       draft: Taslak
       published: Yayında
@@ -249,6 +250,13 @@ tr:
       events: Etkinlikler
     new:
       title: İçe aktar
+      step_kind: Ne içe aktarıyorsunuz?
+      step_file: Dosyayı seçin
+      step_go: Kontrol et ve içe aktar
+      drop: Dosya seçmek için tıklayın veya buraya bırakın
+      kind_hint:
+        users: Üyeler ve bilgileri
+        events: Tür, etiket, durak ve sorumlularıyla etkinlikler
       intro: Üyeleri veya etkinlikleri bir CSV veya Excel dosyasından toplu olarak oluşturun. Yalnızca root içe aktarabilir.
       kind: Ne içe aktarılacak
       file: CSV veya Excel (.xlsx) dosyası
@@ -312,6 +320,8 @@ tr:
     no_stop: Durak yok
     stop_required: Bir biniş durağı seçin.
     new_person: Listede yok mu? Yeni kişi ekle
+    new_person_title: Yeni kişi ekle
+    new_person_hint: "Yalnızca ad zorunludur. Misafir olarak eklenir ve bu etkinliğe kaydedilir; profili sonra tamamlayabilirsiniz."
     person_added: "%{name} eklendi ve kaydedildi."
     statuses:
       registered: Kayıtlı
