@@ -136,6 +136,7 @@ tr:
         event_type: Tür
         status: Durum
         registration_deadline: Kayıt son tarihi
+        distance: Mesafe (km)
         self_registration: Üyeler kendileri kayıt olabilir
         stops: Biniş durakları
         leaders: Etkinlik sorumluları
@@ -179,6 +180,7 @@ tr:
     updated: Etkinlik güncellendi.
     destroyed: Etkinlik silindi.
     joined: "%{count} katılımcı"
+    distance: "%{km} km"
     countdown:
       today: Bugün
       tomorrow: Yarın
@@ -247,9 +249,22 @@ tr:
       too_many_rows: Dosyada çok fazla satır var (en fazla 2000).
       encoding: Dosya UTF-8 kodlamalı olmalı.
       malformed: Dosya geçerli bir CSV veya Excel dosyası değil.
+      report_table: 'Dosyada katılımcı tablosu ("Yürüyüşe Katılanlar") bulunamadı.'
+      report_event: Dosyada etkinlik adı ve tarihi yok veya seçilen etkinlik bulunamadı. Aşağıdan etkinliği seçin.
     kinds:
       users: Üyeler
       events: Etkinlikler
+      report: Yürüyüş raporu
+    report:
+      id_conflict: "%{name} zaten farklı bir T.C. kimlik numarasıyla kayıtlı."
+      summary:
+        events_created: "Yeni etkinlik oluşturuldu"
+        events_matched: "Mevcut etkinlikle eşleşti"
+        users_created: "Yeni kişi: %{count}"
+        users_matched: "Sistemde zaten olan kişi: %{count}"
+        participations: "Katılım: %{count}"
+        stops_created: "Yeni biniş durağı: %{count}"
+        fees: "Üye aidatına eklenen ücret: %{count}"
     new:
       title: İçe aktar
       step_kind: Ne içe aktarıyorsunuz?
@@ -259,9 +274,13 @@ tr:
       kind_hint:
         users: Üyeler ve bilgileri
         events: Tür, etiket, durak ve sorumlularıyla etkinlikler
+        report: Kulübün yürüyüş raporu. Etkinliği, kişileri, durakları ve katılımı oluşturur; üye ücretleri aidata borç olarak yazılır.
       intro: Üyeleri veya etkinlikleri bir CSV veya Excel dosyasından toplu olarak oluşturun. Yalnızca root içe aktarabilir.
       kind: Ne içe aktarılacak
       file: CSV veya Excel (.xlsx) dosyası
+      event_for_report: Etkinlik bilgisi olmayan yürüyüş raporu mu?
+      event_from_file: Dosyadaki etkinlik bilgisini kullan
+      event_for_report_hint: Yalnızca yürüyüş raporları için. Katılımcıların ait olduğu etkinliği seçin; dosyada tarih ve rota varsa boş bırakın.
       file_hint: UTF-8 ve başlık satırlı olmalı. Noktalı virgül veya virgülle ayrılmış olabilir; tablo programı çıktısı uygundur.
       dry_run: Yalnızca önizleme - dosyayı hiçbir şey kaydetmeden kontrol et
       submit: İçe aktar

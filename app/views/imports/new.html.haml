@@ -13,10 +13,11 @@
           %span.kind-body
             %strong= t("imports.kinds.#{kind}")
             %span.text-sm.text-muted= t(".kind_hint.#{kind}")
-            %span.kind-columns
-              - (kind == "users" ? Importer::USER_COLUMNS : Importer::EVENT_COLUMNS).each do |column|
-                %code= column
-            = link_to t(".template", kind: t("imports.kinds.#{kind}")), template_imports_path(kind: kind), class: "text-sm"
+            - if kind != "report"
+              %span.kind-columns
+                - (kind == "users" ? Importer::USER_COLUMNS : Importer::EVENT_COLUMNS).each do |column|
+                  %code= column
+              = link_to t(".template", kind: t("imports.kinds.#{kind}")), template_imports_path(kind: kind), class: "text-sm"
 
   %section.card.import-step
     %h2
@@ -27,6 +28,11 @@
       %span.drop-icon{aria: {hidden: "true"}} ⇪
       %strong{data: {filename_target: "label", empty: t(".drop")}}= t(".drop")
       %span.text-sm.text-muted= t(".file_hint")
+    .mt-4
+      = label_tag :event_id, t(".event_for_report"), class: "field"
+      = select_tag :event_id, options_from_collection_for_select(Event.order(starts_at: :desc).limit(200), :id, ->(e) { "#{e.name} (#{l(e.starts_at.to_date)})" }, params[:event_id]),
+        include_blank: t(".event_from_file"), class: "input max-w-md"
+      %p.text-sm.text-muted.mt-1= t(".event_for_report_hint")
 
   %section.card.import-step
     %h2
@@ -43,6 +49,10 @@
   %section.card.import-step.mt-4
     - if @result.ok?
       %p.flash.flash-notice= t(@result.dry_run ? ".preview_ok" : ".imported", count: @result.created)
+      - if @result.summary.present?
+        %ul.mt-2
+          - @result.summary.each do |key, count|
+            %li= t("imports.report.summary.#{key}", count: count)
       - if @result.passwords.any?
         %h2= t(".passwords")
         %p.text-sm.text-muted= t(".passwords_hint")

@@ -120,6 +120,7 @@ en:
         event_type: Type
         status: Status
         registration_deadline: Registration deadline
+        distance: Distance (km)
         self_registration: Members can register themselves
         stops: Boarding stops
         leaders: Event leaders
@@ -163,6 +164,7 @@ en:
     updated: Event updated.
     destroyed: Event deleted.
     joined: "%{count} joined"
+    distance: "%{km} km"
     countdown:
       today: Today
       tomorrow: Tomorrow
@@ -231,9 +233,22 @@ en:
       too_many_rows: The file has too many rows (2000 at most).
       encoding: The file must be UTF-8 encoded.
       malformed: The file is not a valid CSV or Excel file.
+      report_table: 'Could not find the participants table ("Yürüyüşe Katılanlar") in this file.'
+      report_event: The file has no event name and date, or the chosen event does not exist. Choose the event below.
     kinds:
       users: Members
       events: Events
+      report: Hike report
+    report:
+      id_conflict: "%{name} is already registered with a different ID number."
+      summary:
+        events_created: "New event created"
+        events_matched: "Existing event matched"
+        users_created: "New people: %{count}"
+        users_matched: "People already in the system: %{count}"
+        participations: "Participations: %{count}"
+        stops_created: "New boarding stops: %{count}"
+        fees: "Fees added to member dues: %{count}"
     new:
       title: Import
       step_kind: What are you importing?
@@ -243,9 +258,13 @@ en:
       kind_hint:
         users: Members with their details
         events: Events with type, labels, stops and leaders
+        report: The club's hike report sheet. Creates the event, people, stops and attendance; member fees become dues.
       intro: Create members or events in bulk from a CSV or Excel file. Only root can import.
       kind: What to import
       file: CSV or Excel (.xlsx) file
+      event_for_report: Hike report without event details?
+      event_from_file: Use the event details in the file
+      event_for_report_hint: Only for hike reports. Pick the event the participants belong to; leave empty when the file has the date and route.
       file_hint: UTF-8, with a header row. Semicolon or comma separated, so a spreadsheet export works.
       dry_run: Preview only - check the file without saving anything
       submit: Import

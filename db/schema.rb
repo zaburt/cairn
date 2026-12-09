@@ -130,6 +130,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
     t.bigint "created_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "distance", precision: 7, scale: 1
     t.index ["created_by_id"], name: "index_events_on_created_by_id"
     t.index ["event_type_id"], name: "index_events_on_event_type_id"
     t.index ["starts_at"], name: "index_events_on_starts_at"

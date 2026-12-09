@@ -22,6 +22,9 @@
       %div
         = f.label :registration_deadline, class: "field"
         = datetime_picker f, :registration_deadline
+      %div
+        = f.label :distance, class: "field"
+        = f.number_field :distance, min: 0, step: 0.1, class: "input", inputmode: "decimal"
 
     = f.label :stop_ids, Event.human_attribute_name(:stops), class: "field mt-4"
     - if Stop.none?

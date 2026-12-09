@@ -8,6 +8,7 @@ class CreateEvents < ActiveRecord::Migration[8.1]
       t.string :status, null: false, default: 'draft'
       t.datetime :registration_deadline
       t.boolean :self_registration, null: false, default: false
+      t.decimal :distance, precision: 7, scale: 1
       t.references :created_by, foreign_key: { to_table: :users }
 
       t.timestamps

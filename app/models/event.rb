@@ -15,6 +15,7 @@ class Event < ApplicationRecord
   normalizes :name, with: ->(v) { v.strip }
   validates :name, :starts_at, presence: true
   validates :status, inclusion: { in: STATUSES }
+  validates :distance, numericality: { greater_than: 0, less_than: 100_000 }, allow_nil: true
   validate :ends_after_start
   validate :deadline_before_start
   before_validation :default_registration_deadline

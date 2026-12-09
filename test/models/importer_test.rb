@@ -68,4 +68,44 @@ class ImporterTest < ActiveSupport::TestCase
     assert_raises(Importer::InvalidFile) { Importer.new('users', "\xFF\xFE", creator: users(:root)) }
     assert_raises(Importer::InvalidFile) { Importer.new('nope', 'a', creator: users(:root)) }
   end
+
+  test 'hike report creates the event, people, stops, attendance and member fees' do
+    result = import('report', file_fixture('hike_report.xlsx').binread)
+    assert result.ok?, result.errors.inspect
+    event = Event.find_by!(name: 'Test Göleti Yürüyüşü')
+    assert_equal 380, event.distance
+    assert_equal [ users(:manager) ], event.leaders.to_a
+    assert_equal %w[attended attended attended], event.event_participations.pluck(:status)
+    assert_equal %w[CAYYOLU KIZILAY].sort, event.stops.map { |s| I18n.transliterate(s.name).upcase.split.first }.sort
+    lale = User.find_by!(name: 'Lale Üye')
+    assert lale.member?
+    assert User.find_by!(name: 'Gül Misafir').guest?
+    assert_equal [ 250 ], lale.dues_entries.map(&:amount)
+    assert_equal 0, User.find_by!(name: 'Gül Misafir').dues_entries.count
+    assert event.participants.include?(users(:member))
+    assert_equal 2, result.passwords.size
+  end
+
+  test 'importing the same hike report twice changes nothing' do
+    import('report', file_fixture('hike_report.xlsx').binread)
+    assert_no_difference [ 'User.count', 'Event.count', 'EventParticipation.count', 'DuesEntry.count', 'Stop.count' ] do
+      assert import('report', file_fixture('hike_report.xlsx').binread).ok?
+    end
+  end
+
+  test 'a hike report without event details needs a chosen event' do
+    csv = "Yürüyüşe Katılanlar;;Durak;Cep No;T.C. No\n1;Ece Kaya;;;\n"
+    assert_raises(Importer::InvalidFile) { import('report', csv) }
+    event = events(:upcoming)
+    result = Importer.new('report', csv, creator: users(:root), dry_run: false, event_id: event.id).call
+    assert result.ok?
+    assert_equal 'registered', event.event_participations.joins(:user).find_by(users: { name: 'Ece Kaya' }).status
+  end
+
+  test 'a hike report row whose name matches but whose ID differs is a conflict' do
+    users(:member).update!(id_number: '10000000146')
+    csv = "Yürüyüşe Katılanlar;;T.C. No\n1;#{users(:member).name};11111111110\n"
+    result = Importer.new('report', csv, creator: users(:root), dry_run: true, event_id: events(:upcoming).id).call
+    assert_not result.ok?
+  end
 end
