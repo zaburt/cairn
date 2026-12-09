@@ -15,7 +15,7 @@
     %link{rel: "apple-touch-icon", href: "/icon.png"}
     = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
-  %body{class: content_for(:body_class)}
+  %body{class: content_for(:body_class), data: { controller: "trail" }}
     - if authenticated?
       .shell{data: { controller: "menu", menu_open_class: "menu-open" }}
         .scene{"aria-hidden": "true"}

@@ -1,0 +1,31 @@
+.egg-hiker {
+  position: fixed; bottom: 4.5rem; left: -3rem; z-index: 60; font-size: 2rem; pointer-events: none;
+  animation: egg-walk 4s linear forwards;
+}
+.egg-cairn {
+  position: fixed; bottom: 4.5rem; left: 50%; z-index: 60; translate: -50% 0; pointer-events: none;
+  display: flex; flex-direction: column-reverse; align-items: center; animation: egg-fade 4s forwards;
+
+  i { display: block; height: .8rem; margin-top: -.1rem; border-radius: 50%; background: var(--yellow); border: 1px solid var(--line); }
+  i:nth-child(even) { background: var(--on-yellow); }
+}
+.egg-confetti {
+  position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: none;
+
+  i { position: absolute; top: -1rem; width: .6rem; height: 1rem; animation: egg-fall linear forwards; }
+}
+.egg-toast {
+  position: fixed; top: 1rem; left: 50%; z-index: 71; translate: -50% 0; padding: .6rem 1.2rem; border-radius: 999px;
+  background: var(--yellow); color: var(--on-yellow); font-weight: 700; box-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+  animation: egg-fade 5s forwards;
+}
+
+@keyframes egg-walk { to { left: calc(50% - 1rem); } }
+@keyframes egg-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes egg-fall {
+  to { transform: translate(var(--drift), 105vh) rotate(720deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-hiker { animation-duration: .01s; }
+}

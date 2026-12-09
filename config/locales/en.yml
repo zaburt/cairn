@@ -99,6 +99,7 @@ en:
       no_events: No events yet.
       stones: "%{count} stones"
       stones_hint: One stone for every hike attended.
+      summit: "Summit reached: %{count} hikes! Another stone on the cairn."
       badges:
         first_hike: First hike
         ten_events: 10 events

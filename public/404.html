@@ -17,16 +17,31 @@
       strong { color: #fff; }
       a { display: inline-block; margin-top: 1.5rem; padding: .5rem 1.25rem; border-radius: 999px;
         background: #ffc400; color: #111; font-weight: 700; text-decoration: none; }
+      .stack { display: flex; flex-direction: column-reverse; align-items: center; margin: 0 auto 1rem; padding: 0; border: 0; background: none; cursor: pointer; }
+      .stack i { display: block; height: 1rem; margin-top: -.15rem; border-radius: 50%; background: #ffc400; border: 1px solid #15171a;
+        transition: transform .25s; }
+      .stack i:nth-child(even) { background: #3a3f47; }
+      .stack.fallen i:nth-child(odd) { transform: translateX(-1.6rem) rotate(-25deg); }
+      .stack.fallen i:nth-child(even) { transform: translateX(1.6rem) rotate(25deg); }
       a:focus-visible { outline: 3px solid #ffc400; outline-offset: 3px; }
     </style>
   </head>
   <body>
     <main>
-      <img src="/icon.svg" alt="">
+      <button class="stack" id="stack" type="button" aria-label="Rebalance the stones / Taşları düzelt"></button>
       <h1>404</h1>
       <p><strong>This trail does not lead anywhere.</strong><br>The page you were looking for does not exist.</p>
       <p><strong>Bu patika hiçbir yere çıkmıyor.</strong><br>Aradığınız sayfa bulunamadı.</p>
       <a href="/">Cairn</a>
     </main>
+    <script>
+      var stack = document.getElementById("stack");
+      [4.5, 3.8, 3.1, 2.4, 1.7].forEach(function (w) {
+        var i = document.createElement("i");
+        i.style.width = w + "rem";
+        stack.appendChild(i);
+      });
+      stack.addEventListener("click", function () { stack.classList.toggle("fallen"); });
+    </script>
   </body>
 </html>

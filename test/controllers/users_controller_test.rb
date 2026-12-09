@@ -82,6 +82,15 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select 'dd', '5551112233'
   end
 
+  test 'summit celebration is wired up only on your own profile' do
+    sign_in_as users(:member)
+    get user_path(users(:member))
+    assert_select '[data-controller=summit][data-summit-message-value]'
+    sign_in_as users(:manager)
+    get user_path(users(:member))
+    assert_select '[data-controller=summit]', 0
+  end
+
   test 'manager sees a user events with participation status' do
     sign_in_as users(:manager)
     get user_path(users(:member))

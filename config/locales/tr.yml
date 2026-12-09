@@ -95,6 +95,7 @@ tr:
       no_events: Henüz etkinlik yok.
       stones: "%{count} taş"
       stones_hint: Katıldığın her yürüyüş için bir taş.
+      summit: "Zirve: %{count} yürüyüş! Patikaya bir taş daha."
       badges:
         first_hike: İlk yürüyüş
         ten_events: 10 etkinlik

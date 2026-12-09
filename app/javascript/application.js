@@ -13,3 +13,8 @@ document.addEventListener("turbo:before-render", (event) => {
     else document.documentElement.removeAttribute(attr)
   }
 })
+
+console.log(
+  "%c▲ Cairn\n%cLooking under the hood? Come hike with us.\n🥾 Add one more stone to the pile.",
+  "color:#ffc400;background:#111;font:700 20px system-ui;padding:4px 10px", "color:inherit;font:14px system-ui"
+)

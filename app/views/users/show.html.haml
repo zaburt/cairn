@@ -32,7 +32,7 @@
   = render "dues", user: @user
 
 - if @participations
-  .card.mt-4.max-w-lg
+  .card.mt-4.max-w-lg{data: { controller: ("summit" if @user == current_user), summit_stones_value: @stones, summit_message_value: t(".summit", count: @stones) }}
     %h2.mt-0= t(".stones", count: @stones)
     .stones
       - [ @stones, 8 ].min.times do |i|
