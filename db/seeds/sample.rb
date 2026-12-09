@@ -25,7 +25,20 @@ now = Time.current.change(min: 0)
   { name: 'Çamlıdere Trail Walk', type: 'Day trip', starts_at: now + 6.days, status: 'published', labels: %w[Beginner], deadline: now + 4.days },
   { name: 'Aladağlar Camp', type: 'Outside Ankara', starts_at: now + 20.days, ends_at: now + 23.days, status: 'published', labels: %w[Camping Climbing], deadline: now + 15.days },
   { name: 'Spring Trek (draft)', type: 'Day trip', starts_at: now + 45.days, status: 'draft', labels: [] },
-  { name: 'Cancelled Weather Hike', type: 'Day trip', starts_at: now + 9.days, status: 'cancelled', labels: %w[Snow] }
+  { name: 'Cancelled Weather Hike', type: 'Day trip', starts_at: now + 9.days, status: 'cancelled', labels: %w[Snow] },
+  { name: 'Beypazarı Autumn Walk', type: 'Day trip', starts_at: now - 150.days, status: 'published', labels: %w[Beginner] },
+  { name: 'Köroğlu Weekend Camp', type: 'Outside Ankara', starts_at: now - 120.days, ends_at: now - 118.days, status: 'published', labels: %w[Camping] },
+  { name: 'Gezginler Talk: Trail Navigation', type: 'Talk', starts_at: now - 100.days, status: 'published', labels: %w[Beginner] },
+  { name: 'Soğuksu Forest Loop', type: 'Day trip', starts_at: now - 85.days, status: 'published', labels: %w[Beginner] },
+  { name: 'Erciyes Summit Attempt', type: 'Outside Ankara', starts_at: now - 70.days, ends_at: now - 68.days, status: 'published', labels: %w[Climbing Snow] },
+  { name: 'Eymir Lake Sunrise Walk', type: 'Day trip', starts_at: now - 55.days, status: 'published', labels: %w[Beginner] },
+  { name: 'Gezginler Talk: First Aid on the Trail', type: 'Talk', starts_at: now - 25.days, status: 'published', labels: %w[Beginner] },
+  { name: 'Seben Lakes Day Hike', type: 'Day trip', starts_at: now + 13.days, status: 'published', labels: %w[Beginner], deadline: now + 10.days },
+  { name: 'Uludağ Snow Weekend', type: 'Outside Ankara', starts_at: now + 28.days, ends_at: now + 30.days, status: 'published', labels: %w[Snow Camping], deadline: now + 21.days },
+  { name: 'Gezginler Talk: Winter Gear', type: 'Talk', starts_at: now + 17.days, status: 'published', labels: %w[Snow], deadline: now + 16.days },
+  { name: 'Kapadokya Trek', type: 'Outside Ankara', starts_at: now + 60.days, ends_at: now + 63.days, status: 'published', labels: %w[Camping], deadline: now + 50.days },
+  { name: 'Beginners Night Hike', type: 'Day trip', starts_at: now + 35.days, status: 'published', labels: %w[Beginner], deadline: now + 33.days },
+  { name: 'Munzur Expedition (draft)', type: 'Outside Ankara', starts_at: now + 90.days, ends_at: now + 95.days, status: 'draft', labels: %w[Camping Climbing] }
 ].each do |attrs|
   Event.find_or_create_by!(name: attrs[:name]) do |e|
     e.event_type = types.fetch(attrs[:type])
