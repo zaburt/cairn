@@ -426,6 +426,9 @@ tr:
       title: Aidat tutarları
       new: Yeni yıllık tutar
       hint: Her yıl için elle girilen tek bir tutar. Üyeler başlangıç yılından bu yıla kadar her yılın aidatını öder.
+      empty: Henüz yıllık tutar yok.
+      current: Bu yıl
+      change: "Önceki yıla göre %{pct}%"
     new:
       title: Yeni yıllık tutar
     edit:

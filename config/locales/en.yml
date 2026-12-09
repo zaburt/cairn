@@ -410,6 +410,9 @@ en:
       title: Dues rates
       new: New yearly rate
       hint: One amount per year, entered by hand. Members owe every year from their start year up to the current year.
+      empty: No yearly rates yet.
+      current: Current year
+      change: "%{pct}% vs previous year"
     new:
       title: New yearly rate
     edit:

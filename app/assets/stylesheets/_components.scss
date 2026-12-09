@@ -370,3 +370,16 @@ turbo-frame[busy] { opacity: .55; transition: opacity .15s; }
   &.has-file { border-style: solid; border-color: var(--ok); }
 }
 .nowrap { white-space: nowrap; }
+
+// Yearly dues rates: one card per year, the current year outlined in yellow.
+.rate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  .date-tile { flex: none; }
+  .rate-main { flex: 1 1 10rem; }
+  .rate-amount { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+  .rate-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .25rem; }
+  &.rate-current { border-color: var(--yellow); box-shadow: 0 0 0 1px var(--yellow), var(--glass-shadow); }
+}
