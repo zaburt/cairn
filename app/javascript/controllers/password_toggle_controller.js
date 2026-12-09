@@ -7,6 +7,11 @@ export default class extends Controller {
   toggle() {
     const hidden = this.inputTarget.type === "password"
     this.inputTarget.type = hidden ? "text" : "password"
-    this.buttonTarget.textContent = this.buttonTarget.dataset[hidden ? "hideLabel" : "showLabel"]
+    const label = this.buttonTarget.dataset[hidden ? "hideLabel" : "showLabel"]
+    this.buttonTarget.title = label
+    this.buttonTarget.setAttribute("aria-label", label)
+    this.buttonTarget.setAttribute("aria-pressed", hidden)
+    this.buttonTarget.querySelector(".eye-open").toggleAttribute("hidden", hidden)
+    this.buttonTarget.querySelector(".eye-closed").toggleAttribute("hidden", !hidden)
   }
 }

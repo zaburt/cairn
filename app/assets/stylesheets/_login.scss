@@ -100,14 +100,16 @@
     border: 0;
     background: none;
     padding: .35rem .5rem;
-    font-size: .85rem;
+    line-height: 0;
     color: inherit;
     opacity: .75;
     cursor: pointer;
 
+    svg[hidden] { display: none; }
+
     &:hover { opacity: 1; }
   }
-  .login-field:has(.login-eye) .input { padding-right: 4.5rem; }
+  .login-field:has(.login-eye) .input { padding-right: 3rem; }
 
   .login-remember {
     display: flex;
