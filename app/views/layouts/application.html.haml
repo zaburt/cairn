@@ -3,6 +3,14 @@
   %head
     %title= content_for(:title) || "Cairn"
     %meta{name: "viewport", content: "width=device-width,initial-scale=1"}
+    - case current_user&.theme
+    - when "light"
+      %meta{name: "theme-color", content: "#eef0f3"}
+    - when "dark"
+      %meta{name: "theme-color", content: "#11151c"}
+    - else
+      %meta{name: "theme-color", content: "#eef0f3", media: "(prefers-color-scheme: light)"}
+      %meta{name: "theme-color", content: "#11151c", media: "(prefers-color-scheme: dark)"}
     %meta{name: "view-transition", content: "same-origin"}
     %meta{name: "apple-mobile-web-app-capable", content: "yes"}
     %meta{name: "application-name", content: "Baba"}

@@ -33,6 +33,7 @@ class PwaControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:member)
     get root_path
     assert_select 'link[rel=manifest]'
+    assert_select 'meta[name=theme-color]', 2
     assert_select '.pwa-bar[hidden]'
     assert_select '.sidefoot button[hidden][data-pwa-target=menuItem]'
   end

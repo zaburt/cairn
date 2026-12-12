@@ -30,7 +30,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(data.title || 'Baba', {
     body: data.body,
     icon: ICON,
-    badge: ICON,
+    badge: '/badge.png',
     data: { url: data.url || '/' }
   }).then(updateBadge))
 })
