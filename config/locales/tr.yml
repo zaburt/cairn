@@ -11,7 +11,7 @@ tr:
     ios: "Baba'yı yüklemek için Paylaş'a, sonra Ana Ekrana Ekle'ye dokunun."
     update: Yeni bir sürüm var.
     update_action: Yenile
-    menu_install: Uygulamayı yükle
+    menu_install: Uygulama olarak yükle
     dismiss: Kapat
   common:
     sort_by: Sırala
