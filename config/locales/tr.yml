@@ -9,8 +9,6 @@ tr:
     install: Hızlı erişim için Baba'yı telefonunuza yükleyin.
     install_action: Yükle
     ios: "Baba'yı yüklemek için Paylaş'a, sonra Ana Ekrana Ekle'ye dokunun."
-    update: Yeni bir sürüm var.
-    update_action: Yenile
     menu_install: Uygulama olarak yükle
     dismiss: Kapat
   common:

@@ -7,8 +7,6 @@ en:
     install: Install Baba on your phone for quick access.
     install_action: Install
     ios: "Install Baba: tap Share, then Add to Home Screen."
-    update: A new version is available.
-    update_action: Reload
     menu_install: Install as an app
     dismiss: Dismiss
   common:

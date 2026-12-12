@@ -5,20 +5,27 @@ const DISMISS_DAYS = 30
 
 // State outlives Turbo page swaps (the controller reconnects on every visit).
 let installPrompt = null
-let waitingWorker = null
 
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault()
   installPrompt = event
   window.dispatchEvent(new Event("pwa:change"))
 })
-// Reload once when an update takes over, but not on the very first install.
+// A new worker activates by itself. Reload once so the page matches it, but not on the very first
+// install, and not while a form has unsaved input (Turbo reloads on the next visit anyway).
+function formIsDirty() {
+  return Array.from(document.querySelectorAll("form input, form textarea, form select")).some((field) => {
+    if (field.type === "checkbox" || field.type === "radio") return field.checked !== field.defaultChecked
+    if (field.tagName === "SELECT") return Array.from(field.options).some((option) => option.selected !== option.defaultSelected)
+    return !["hidden", "submit", "button"].includes(field.type) && field.value !== field.defaultValue
+  })
+}
 if ("serviceWorker" in navigator) {
   let hadController = Boolean(navigator.serviceWorker.controller)
   let reloading = false
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController) { hadController = true; return }
-    if (reloading) return
+    if (reloading || formIsDirty()) return
     reloading = true
     window.location.reload()
   })
@@ -28,29 +35,41 @@ window.addEventListener("appinstalled", () => {
   window.dispatchEvent(new Event("pwa:change"))
 })
 
-// Registers the service worker and shows an update prompt or an "install Baba" hint.
+// Registers the service worker and shows the "install Baba" hint.
 export default class extends Controller {
   static targets = ["message", "action", "menuItem"]
   static values = {
     workerUrl: String, install: String, installAction: String,
-    ios: String, update: String, updateAction: String
+    ios: String
   }
 
   connect() {
     this.refresh = this.refresh.bind(this)
     window.addEventListener("pwa:change", this.refresh)
+    this.clearBadge = this.clearBadge.bind(this)
+    document.addEventListener("visibilitychange", this.clearBadge)
     this.register()
     this.refresh()
+    this.clearBadge()
   }
 
   disconnect() {
     window.removeEventListener("pwa:change", this.refresh)
+    document.removeEventListener("visibilitychange", this.clearBadge)
+  }
+
+  // Opening the app counts as reading: drop the icon badge and the notifications in the tray.
+  async clearBadge() {
+    if (document.visibilityState !== "visible" || !("serviceWorker" in navigator)) return
+    if ("clearAppBadge" in navigator) navigator.clearAppBadge().catch(() => {})
+    const registration = await navigator.serviceWorker.getRegistration()
+    const shown = registration ? await registration.getNotifications() : []
+    shown.forEach((notification) => notification.close())
   }
 
   async register() {
     if (!("serviceWorker" in navigator)) return
-    const registration = await navigator.serviceWorker.register(this.workerUrlValue, { scope: "/" })
-    this.watchForUpdate(registration)
+    await navigator.serviceWorker.register(this.workerUrlValue, { scope: "/" })
     this.shareAssets()
   }
 
@@ -60,24 +79,8 @@ export default class extends Controller {
     active.postMessage({ type: "CACHE_ASSETS", urls })
   }
 
-  watchForUpdate(registration) {
-    const track = (worker) => {
-      worker.addEventListener("statechange", () => {
-        if (worker.state === "installed" && navigator.serviceWorker.controller) this.found(worker)
-      })
-    }
-    if (registration.waiting && navigator.serviceWorker.controller) this.found(registration.waiting)
-    registration.addEventListener("updatefound", () => track(registration.installing))
-  }
-
-  found(worker) {
-    waitingWorker = worker
-    window.dispatchEvent(new Event("pwa:change"))
-  }
-
   refresh() {
     this.menuItemTarget.hidden = this.installed || !(installPrompt || this.ios)
-    if (waitingWorker) return this.show("update", this.updateValue, this.updateActionValue)
     if (this.installed || this.dismissed) return this.hide()
     if (installPrompt) return this.show("install", this.installValue, this.installActionValue)
     if (this.ios) return this.show("ios", this.iosValue)
@@ -98,11 +101,7 @@ export default class extends Controller {
   }
 
   async act() {
-    if (this.mode === "update") {
-      waitingWorker.postMessage("SKIP_WAITING")
-    } else if (this.mode === "install") {
-      this.prompt()
-    }
+    if (this.mode === "install") this.prompt()
   }
 
   async prompt() {
@@ -120,7 +119,7 @@ export default class extends Controller {
   }
 
   dismiss() {
-    if (this.mode !== "update") localStorage.setItem(DISMISS_KEY, String(Date.now()))
+    localStorage.setItem(DISMISS_KEY, String(Date.now()))
     this.hide()
   }
 

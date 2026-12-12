@@ -19,7 +19,7 @@
     = javascript_importmap_tags
   %body{class: content_for(:body_class), data: { controller: "trail" }}
     - if authenticated?
-      .shell{data: { controller: "menu pwa", menu_open_class: "menu-open", pwa_worker_url_value: pwa_service_worker_path, pwa_install_value: t("pwa.install"), pwa_install_action_value: t("pwa.install_action"), pwa_ios_value: t("pwa.ios"), pwa_update_value: t("pwa.update"), pwa_update_action_value: t("pwa.update_action") }}
+      .shell{data: { controller: "menu pwa", menu_open_class: "menu-open", pwa_worker_url_value: pwa_service_worker_path, pwa_install_value: t("pwa.install"), pwa_install_action_value: t("pwa.install_action"), pwa_ios_value: t("pwa.ios") }}
         .scene{"aria-hidden": "true"}
           .scene-cloud.cloud-1
           .scene-cloud.cloud-2
