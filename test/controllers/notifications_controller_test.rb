@@ -1,6 +1,8 @@
 require 'test_helper'
 
 class NotificationsControllerTest < ActionDispatch::IntegrationTest
+  include PushTestHelper
+
   setup { sign_in_as users(:member) }
 
   test 'settings page renders' do
@@ -39,5 +41,21 @@ class NotificationsControllerTest < ActionDispatch::IntegrationTest
     delete push_subscription_path(mine)
     assert_redirected_to notifications_path
     assert_not PushSubscription.exists?(mine.id)
+  end
+
+  test 'test button pushes to the member\'s own devices only' do
+    add_device(users(:member))
+    add_device(users(:manager))
+    with_fake_push do |sent|
+      post send_test_notifications_path
+      assert_redirected_to notifications_path
+      assert_equal [ 'https://push.example/member' ], sent.pluck(:endpoint)
+    end
+  end
+
+  test 'test button without VAPID keys explains instead of failing' do
+    post send_test_notifications_path
+    assert_redirected_to notifications_path
+    assert flash[:alert].present?
   end
 end

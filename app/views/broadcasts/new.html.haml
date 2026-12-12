@@ -1,0 +1,27 @@
+%section.mx-auto.max-w-md
+  .mb-2.flex.flex-wrap.items-center.justify-between.gap-2
+    %h1= t(".title")
+    = link_to t("broadcasts.history"), broadcasts_path, class: "btn btn-secondary btn-sm"
+  %p.text-muted.mb-4= t(".hint")
+
+  = form_with model: @broadcast, url: broadcasts_path, class: "card" do |f|
+    %label.flex.items-center.gap-2
+      = f.check_box :everyone
+      %b= t(".everyone")
+    = f.label :user_ids, t(".recipients"), class: "field mt-4"
+    = f.collection_select :user_ids, @users, :id, :name, {}, { multiple: true, class: "input", data: picker_data }
+    %p.text-sm.text-muted= t(".recipients_hint")
+
+    = f.label :title, t(".notification_title"), class: "field mt-4"
+    = f.text_field :title, required: true, maxlength: Broadcast::MAX_TITLE, class: "input"
+    = f.label :body, t(".body"), class: "field mt-4"
+    = f.text_area :body, required: true, maxlength: Broadcast::MAX_BODY, rows: 3, class: "input"
+    = f.label :url, t(".url"), class: "field mt-4"
+    = f.text_field :url, value: (@broadcast.url unless @broadcast.url == "/"), placeholder: "/events/12", class: "input"
+    %p.text-sm.text-muted= t(".url_hint")
+
+    = f.label :scheduled_for, t(".scheduled_for"), class: "field mt-4"
+    = datetime_picker f, :scheduled_for
+    %p.text-sm.text-muted= t(".scheduled_hint")
+
+    = f.submit t(".send"), class: "btn mt-4", data: { turbo_confirm: t(".confirm") }

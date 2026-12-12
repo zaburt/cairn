@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -51,6 +51,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000002) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "broadcasts", force: :cascade do |t|
+    t.bigint "sender_id", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.string "url", default: "/", null: false
+    t.boolean "everyone", default: false, null: false
+    t.integer "user_ids", default: [], null: false, array: true
+    t.datetime "scheduled_for"
+    t.string "status", default: "scheduled", null: false
+    t.datetime "sent_at"
+    t.integer "recipient_count"
+    t.integer "device_count"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["sender_id"], name: "index_broadcasts_on_sender_id"
+    t.index ["status"], name: "index_broadcasts_on_status"
   end
 
   create_table "dues_entries", force: :cascade do |t|
@@ -381,6 +399,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000002) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "broadcasts", "users", column: "sender_id"
   add_foreign_key "dues_entries", "users"
   add_foreign_key "dues_entries", "users", column: "created_by_id"
   add_foreign_key "event_leaders", "events"

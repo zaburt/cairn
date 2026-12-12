@@ -39,8 +39,13 @@ Rails.application.routes.draw do
     end
   end
   get 'my_events', to: 'my_events#index'
-  resource :notifications, only: %i[show update]
+  resource :notifications, only: %i[show update] do
+    post :send_test
+  end
   resources :push_subscriptions, only: %i[create destroy]
+  resources :broadcasts, only: %i[index new create] do
+    patch :cancel, on: :member
+  end
   resources :event_types, except: :show
   resources :dues_rates, except: :show
   resources :labels, except: :show

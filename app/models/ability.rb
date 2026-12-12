@@ -13,7 +13,7 @@ class Ability
 
   private
     def root_rules(_user)
-      can :manage, :all
+      can :manage, :all # includes :send on :broadcasts
     end
 
     def manager_rules(_user)

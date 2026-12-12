@@ -1,0 +1,28 @@
+.mb-4.flex.flex-wrap.items-center.justify-between.gap-2
+  %h1= t(".title")
+  = link_to t(".new"), new_broadcast_path, class: "btn"
+
+- if @broadcasts.empty?
+  .card.text-center
+    %p.text-muted= t(".empty")
+- else
+  - @broadcasts.each do |broadcast|
+    .card.mb-3
+      .flex.flex-wrap.items-start.justify-between.gap-2
+        %div
+          %b= broadcast.title
+          %p= broadcast.body
+          - if broadcast.url != "/"
+            %p.text-sm.text-muted= broadcast.url
+        %span.chip{class: { "scheduled" => "chip-type", "sent" => "chip-published", "cancelled" => "chip-cancelled" }[broadcast.status]}= t(".status.#{broadcast.status}")
+      %p.text-sm.text-muted.mt-2
+        - case broadcast.status
+        - when "sent"
+          = t(".sent_line", time: fmt_time(broadcast.sent_at), sender: broadcast.sender.name, members: broadcast.recipient_count.to_i, devices: broadcast.device_count.to_i)
+        - when "scheduled"
+          = t(".scheduled_line", time: (broadcast.scheduled_for ? fmt_time(broadcast.scheduled_for) : t(".now")), sender: broadcast.sender.name, to: (broadcast.everyone? ? t("broadcasts.new.everyone") : t(".members", count: broadcast.user_ids.size)))
+        - else
+          = t(".cancelled_line", sender: broadcast.sender.name)
+      - if broadcast.scheduled?
+        = button_to t(".cancel"), cancel_broadcast_path(broadcast), method: :patch, class: "btn btn-danger btn-sm mt-2",
+          form: { data: { turbo_confirm: t(".confirm_cancel") } }

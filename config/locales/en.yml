@@ -35,6 +35,7 @@ en:
     menu: Menu
     more: More
     sign_out: Sign out
+    broadcast: Send notification
     notifications: Notifications
   roles:
     root: Root
@@ -76,14 +77,61 @@ en:
     dues_reminder:
       title: Dues reminder
       body: "You have an open balance of %{amount}."
+  broadcasts:
+    history: History
+    queued: Queued, it will be sent in a moment.
+    scheduled: "Scheduled for %{time}."
+    cancelled: Cancelled.
+    cannot_cancel: This notification was already sent or cancelled.
+    not_configured: Notifications are not set up on this server yet.
+    index:
+      title: Sent notifications
+      new: New notification
+      empty: Nothing sent yet.
+      status:
+        scheduled: Scheduled
+        sent: Sent
+        cancelled: Cancelled
+      sent_line: "Sent %{time} by %{sender} to %{members} members (%{devices} devices)."
+      scheduled_line: "Goes out %{time}, by %{sender}, to %{to}."
+      cancelled_line: "Cancelled; was created by %{sender}."
+      now: any moment now
+      members:
+        one: 1 member
+        other: "%{count} members"
+      cancel: Cancel
+      confirm_cancel: Cancel this scheduled notification?
+    new:
+      title: Send a notification
+      hint: Sent as written to every device of the chosen members, whatever their notification switches say.
+      everyone: Everyone
+      recipients: Members
+      recipients_hint: Ignored when "Everyone" is ticked. Members without a registered device get nothing.
+      notification_title: Title
+      body: Message
+      url: Link (optional)
+      url_hint: Where the notification opens. Leave empty for the home page.
+      scheduled_for: Send at (optional)
+      scheduled_hint: Leave empty to send now. Scheduled notifications can be cancelled from the history.
+      send: Send
+      confirm: Send or schedule this notification?
   notifications:
     saved: Notification settings saved.
+    too_many: Too many tests. Wait a minute.
+    unconfigured: Notifications are not set up on this server yet.
+    test_title: Baba test
+    test_body: Notifications work on this device.
+    test_sent:
+      zero: No notification could be sent. Remove old devices and turn notifications on again.
+      one: Test sent to 1 device.
+      other: "Test sent to %{count} devices."
     device_removed: Device removed.
     show:
       title: Notifications
       this_device: This device
       enable: Turn on notifications
       disable: Turn off for this device
+      send_test: Send me a test notification
       'on': Notifications are on for this device.
       'off': Notifications are off for this device.
       denied: Notifications are blocked in your browser settings for this site.
@@ -177,6 +225,12 @@ en:
               invalid: must be a JPEG, PNG or WebP image
               too_big: must be 5 MB or smaller
     attributes:
+      broadcast:
+        title: Title
+        body: Message
+        url: Link
+        user_ids: Members
+        scheduled_for: Send at
       event:
         name: Name
         starts_at: Starts

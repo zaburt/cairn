@@ -9,6 +9,8 @@
     %p.text-muted{data: { push_target: "status" }}
     %button.btn.mt-2{type: "button", hidden: true, data: { push_target: "enable", action: "push#enable" }}= t(".enable")
     %button.btn.btn-secondary.mt-2{type: "button", hidden: true, data: { push_target: "disable", action: "push#disable" }}= t(".disable")
+    - if @devices.any?
+      = button_to t(".send_test"), send_test_notifications_path, class: "btn btn-secondary mt-2"
 
   = form_with url: notifications_path, method: :patch, class: "card mb-4" do |f|
     %h2= t(".kinds")

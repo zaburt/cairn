@@ -37,6 +37,7 @@ tr:
     menu: Menü
     more: Daha fazla
     sign_out: Çıkış
+    broadcast: Bildirim gönder
     notifications: Bildirimler
   roles:
     root: Root
@@ -78,14 +79,61 @@ tr:
     dues_reminder:
       title: Aidat hatırlatması
       body: "Açık bakiyeniz: %{amount}."
+  broadcasts:
+    history: Geçmiş
+    queued: Sıraya alındı, birazdan gönderilecek.
+    scheduled: "%{time} için zamanlandı."
+    cancelled: İptal edildi.
+    cannot_cancel: Bu bildirim zaten gönderilmiş veya iptal edilmiş.
+    not_configured: Bildirimler bu sunucuda henüz kurulmadı.
+    index:
+      title: Gönderilen bildirimler
+      new: Yeni bildirim
+      empty: Henüz bir şey gönderilmedi.
+      status:
+        scheduled: Zamanlandı
+        sent: Gönderildi
+        cancelled: İptal edildi
+      sent_line: "%{time} tarihinde %{sender} gönderdi: %{members} üye (%{devices} cihaz)."
+      scheduled_line: "%{time} zamanında gidecek, gönderen %{sender}, alıcı: %{to}."
+      cancelled_line: "İptal edildi; oluşturan %{sender}."
+      now: birazdan
+      members:
+        one: 1 üye
+        other: "%{count} üye"
+      cancel: İptal et
+      confirm_cancel: Zamanlanmış bu bildirim iptal edilsin mi?
+    new:
+      title: Bildirim gönder
+      hint: Seçilen üyelerin tüm cihazlarına, bildirim ayarlarına bakılmadan yazıldığı gibi gönderilir.
+      everyone: Herkes
+      recipients: Üyeler
+      recipients_hint: '"Herkes" seçiliyse yok sayılır. Kayıtlı cihazı olmayan üyeler bildirim almaz.'
+      notification_title: Başlık
+      body: Mesaj
+      url: Bağlantı (isteğe bağlı)
+      url_hint: Bildirime dokunulunca açılacak sayfa. Boş bırakırsanız ana sayfa açılır.
+      scheduled_for: Gönderim zamanı (isteğe bağlı)
+      scheduled_hint: Boş bırakırsanız hemen gönderilir. Zamanlanmış bildirimler geçmişten iptal edilebilir.
+      send: Gönder
+      confirm: Bu bildirim gönderilsin veya zamanlansın mı?
   notifications:
     saved: Bildirim ayarları kaydedildi.
+    too_many: Çok fazla deneme. Bir dakika bekleyin.
+    unconfigured: Bildirimler bu sunucuda henüz kurulmadı.
+    test_title: Baba testi
+    test_body: Bu cihazda bildirimler çalışıyor.
+    test_sent:
+      zero: Hiçbir bildirim gönderilemedi. Eski cihazları kaldırıp bildirimleri yeniden açın.
+      one: Test 1 cihaza gönderildi.
+      other: "Test %{count} cihaza gönderildi."
     device_removed: Cihaz kaldırıldı.
     show:
       title: Bildirimler
       this_device: Bu cihaz
       enable: Bildirimleri aç
       disable: Bu cihazda kapat
+      send_test: Bana test bildirimi gönder
       'on': Bu cihazda bildirimler açık.
       'off': Bu cihazda bildirimler kapalı.
       denied: Bu site için bildirimler tarayıcı ayarlarınızda engellenmiş.
@@ -193,6 +241,12 @@ tr:
               invalid: JPEG, PNG veya WebP görsel olmalı
               too_big: en fazla 5 MB olmalı
     attributes:
+      broadcast:
+        title: Başlık
+        body: Mesaj
+        url: Bağlantı
+        user_ids: Üyeler
+        scheduled_for: Gönderim zamanı
       event:
         name: Ad
         starts_at: Başlangıç
