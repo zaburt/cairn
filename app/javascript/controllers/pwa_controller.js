@@ -5,6 +5,7 @@ const DISMISS_DAYS = 30
 
 // State outlives Turbo page swaps (the controller reconnects on every visit).
 let installPrompt = null
+let badgeCleared = false
 
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault()
@@ -50,7 +51,12 @@ export default class extends Controller {
     document.addEventListener("visibilitychange", this.clearBadge)
     this.register()
     this.refresh()
-    this.clearBadge()
+    // Only when the app is opened, not on every Turbo visit: a push that arrives while you use the app
+    // (for example one you just sent yourself) must stay in the tray.
+    if (!badgeCleared) {
+      badgeCleared = true
+      this.clearBadge()
+    }
   }
 
   disconnect() {
