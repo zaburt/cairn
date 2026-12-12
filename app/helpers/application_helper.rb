@@ -1,4 +1,13 @@
 module ApplicationHelper
+  # The test site (baba-test...) gets its own name and icons so both can be installed side by side.
+  def test_site?
+    ENV['APP_VARIANT'] == 'test' || request.host.match?(/-test\./)
+  end
+
+  def icon_path(name)
+    "/#{test_site? ? name.sub('icon', 'icon-test') : name}"
+  end
+
   def fmt_time(time)
     return unless time
     user = Current.user
