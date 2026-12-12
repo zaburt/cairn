@@ -19,7 +19,7 @@
     = javascript_importmap_tags
   %body{class: content_for(:body_class), data: { controller: "trail" }}
     - if authenticated?
-      .shell{data: { controller: "menu", menu_open_class: "menu-open" }}
+      .shell{data: { controller: "menu pwa", menu_open_class: "menu-open", pwa_worker_url_value: pwa_service_worker_path, pwa_install_value: t("pwa.install"), pwa_install_action_value: t("pwa.install_action"), pwa_ios_value: t("pwa.ios"), pwa_update_value: t("pwa.update"), pwa_update_action_value: t("pwa.update_action") }}
         .scene{"aria-hidden": "true"}
           .scene-cloud.cloud-1
           .scene-cloud.cloud-2
@@ -50,6 +50,7 @@
             = nav_link t("nav.import"), new_import_path if can?(:import, :data)
           .sidefoot
             = link_to current_user.name, user_path(current_user), class: "nav-link"
+            %button.nav-link{type: "button", hidden: true, data: { pwa_target: "menuItem", action: "pwa#install menu#close" }}= t("pwa.menu_install")
             = button_to t("nav.sign_out"), session_path, method: :delete, class: "nav-link"
         .scrim{data: { action: "click->menu#close" }}
         .workspace
@@ -70,7 +71,7 @@
           %button.tab{type: "button", data: { action: "menu#toggle" }}
             = nav_icon(:menu)
             %span= t("nav.more")
-        .pwa-bar{hidden: true, role: "status", data: { controller: "pwa", pwa_worker_url_value: pwa_service_worker_path, pwa_install_value: t("pwa.install"), pwa_install_action_value: t("pwa.install_action"), pwa_ios_value: t("pwa.ios"), pwa_update_value: t("pwa.update"), pwa_update_action_value: t("pwa.update_action") }}
+        .pwa-bar{hidden: true, role: "status"}
           %span.pwa-message{data: { pwa_target: "message" }}
           %button.pwa-action{type: "button", data: { pwa_target: "action", action: "pwa#act" }}
           %button.pwa-dismiss{type: "button", "aria-label": t("pwa.dismiss"), data: { action: "pwa#dismiss" }} ×

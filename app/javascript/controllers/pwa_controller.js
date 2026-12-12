@@ -30,7 +30,7 @@ window.addEventListener("appinstalled", () => {
 
 // Registers the service worker and shows an update prompt or an "install Baba" hint.
 export default class extends Controller {
-  static targets = ["message", "action"]
+  static targets = ["message", "action", "menuItem"]
   static values = {
     workerUrl: String, install: String, installAction: String,
     ios: String, update: String, updateAction: String
@@ -76,6 +76,7 @@ export default class extends Controller {
   }
 
   refresh() {
+    this.menuItemTarget.hidden = this.installed || !(installPrompt || this.ios)
     if (waitingWorker) return this.show("update", this.updateValue, this.updateActionValue)
     if (this.installed || this.dismissed) return this.hide()
     if (installPrompt) return this.show("install", this.installValue, this.installActionValue)
@@ -100,11 +101,22 @@ export default class extends Controller {
     if (this.mode === "update") {
       waitingWorker.postMessage("SKIP_WAITING")
     } else if (this.mode === "install") {
-      installPrompt.prompt()
-      await installPrompt.userChoice
-      installPrompt = null
-      this.refresh()
+      this.prompt()
     }
+  }
+
+  async prompt() {
+    installPrompt.prompt()
+    await installPrompt.userChoice
+    installPrompt = null
+    this.refresh()
+  }
+
+  // Menu entry: install now, or show the iOS instructions even if the hint was dismissed before.
+  install() {
+    localStorage.removeItem(DISMISS_KEY)
+    if (installPrompt) this.prompt()
+    else this.refresh()
   }
 
   dismiss() {

@@ -23,5 +23,6 @@ class PwaControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select 'link[rel=manifest]'
     assert_select '.pwa-bar[hidden]'
+    assert_select '.sidefoot button[hidden][data-pwa-target=menuItem]'
   end
 end
