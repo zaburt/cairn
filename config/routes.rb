@@ -39,6 +39,8 @@ Rails.application.routes.draw do
     end
   end
   get 'my_events', to: 'my_events#index'
+  resource :notifications, only: %i[show update]
+  resources :push_subscriptions, only: %i[create destroy]
   resources :event_types, except: :show
   resources :dues_rates, except: :show
   resources :labels, except: :show

@@ -1,0 +1,35 @@
+%section.mx-auto.max-w-sm
+  %h1.mb-4= t(".title")
+
+  .card.mb-4{data: { controller: "push", push_key_value: Rails.application.config.x.vapid[:public_key].to_s,
+                     push_subscribe_url_value: push_subscriptions_path, push_devices_value: @devices.to_h { |d| [d.endpoint, d.id] }.to_json,
+                     push_status_texts_value: { unsupported: t(".unsupported"), ios_install: t(".ios_install"), denied: t(".denied"),
+                                                off: t(".off"), on: t(".on"), unconfigured: t(".unconfigured") }.to_json }}
+    %h2= t(".this_device")
+    %p.text-muted{data: { push_target: "status" }}
+    %button.btn.mt-2{type: "button", hidden: true, data: { push_target: "enable", action: "push#enable" }}= t(".enable")
+    %button.btn.btn-secondary.mt-2{type: "button", hidden: true, data: { push_target: "disable", action: "push#disable" }}= t(".disable")
+
+  = form_with url: notifications_path, method: :patch, class: "card mb-4" do |f|
+    %h2= t(".kinds")
+    - NotificationPreference::KINDS.each do |kind|
+      %label.flex.items-start.gap-2.mt-3
+        = check_box_tag "kinds[]", kind, @preferences.fetch(kind, true), id: "kind_#{kind}"
+        %span
+          %b= t(".kind.#{kind}.name")
+          %br
+          %span.text-sm.text-muted= t(".kind.#{kind}.hint")
+    = f.submit t("common.save"), class: "btn mt-4"
+
+  .card
+    %h2= t(".devices")
+    - if @devices.empty?
+      %p.text-muted= t(".no_devices")
+    - @devices.each do |device|
+      .flex.flex-wrap.items-center.justify-between.gap-2.mt-3
+        %span.text-sm
+          = device.user_agent.to_s.truncate(60)
+          %br
+          %span.text-muted= t(".added", date: fmt_date(device.created_at))
+        = button_to t(".remove"), push_subscription_path(device), method: :delete, class: "btn btn-danger btn-sm",
+          form: { data: { turbo_confirm: t(".confirm_remove") } }

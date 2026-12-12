@@ -54,3 +54,6 @@ group :development do
 end
 
 gem 'roo', '~> 4.0'
+
+gem 'solid_queue', '~> 1.7'
+gem 'web-push', '~> 3.1'

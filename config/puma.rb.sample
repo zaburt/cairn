@@ -4,6 +4,9 @@ max_threads = ENV.fetch("RAILS_MAX_THREADS", 5).to_i
 min_threads = ENV.fetch("RAILS_MIN_THREADS", max_threads).to_i
 threads min_threads, max_threads
 
+# Run the Solid Queue supervisor (job workers and the recurring scheduler) inside Puma.
+plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
+
 port ENV.fetch("PORT", 3000).to_i
 
 # Single mode (0 workers) is the default. Set PUMA_WORKER_PROCESSES to 2+ for

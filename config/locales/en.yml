@@ -35,6 +35,7 @@ en:
     menu: Menu
     more: More
     sign_out: Sign out
+    notifications: Notifications
   roles:
     root: Root
     manager: Manager
@@ -56,6 +57,61 @@ en:
       submit: Sign in
       show: Show
       hide: Hide
+  push:
+    event_published:
+      title: New event
+      body: "%{name} · %{time}"
+    event_cancelled:
+      title: Event cancelled
+      body: "%{name} · %{time}"
+    event_changed_time:
+      title: Event time changed
+      body: "%{name} · now %{time}"
+    event_changed_stops:
+      title: Boarding stops changed
+      body: "%{name} · %{time}"
+    deadline_reminder:
+      title: Registration closes soon
+      body: "%{name} · registration closes %{deadline}"
+    dues_reminder:
+      title: Dues reminder
+      body: "You have an open balance of %{amount}."
+  notifications:
+    saved: Notification settings saved.
+    device_removed: Device removed.
+    show:
+      title: Notifications
+      this_device: This device
+      enable: Turn on notifications
+      disable: Turn off for this device
+      'on': Notifications are on for this device.
+      'off': Notifications are off for this device.
+      denied: Notifications are blocked in your browser settings for this site.
+      unsupported: This browser does not support notifications.
+      ios_install: "On iPhone, first install Baba: tap Share, then Add to Home Screen, then open it from the home screen."
+      unconfigured: Notifications are not set up on this server yet.
+      kinds: What to notify me about
+      kind:
+        event_published:
+          name: New events
+          hint: When a new event is published.
+        event_changed:
+          name: Event changes
+          hint: When the time or boarding stop of an event you joined changes.
+        event_cancelled:
+          name: Cancelled events
+          hint: When an event you joined is cancelled.
+        deadline_reminder:
+          name: Registration deadline
+          hint: A reminder 2 days before an event's registration closes.
+        dues_reminder:
+          name: Dues reminder
+          hint: A monthly reminder, with the amount, while you have an open debt.
+      devices: My devices
+      no_devices: No devices yet.
+      added: "Added %{date}"
+      remove: Remove
+      confirm_remove: Remove this device?
   passwords:
     edit:
       title: Change password

@@ -50,6 +50,7 @@
             = nav_link t("nav.import"), new_import_path if can?(:import, :data)
           .sidefoot
             = link_to current_user.name, user_path(current_user), class: "nav-link"
+            = link_to t("nav.notifications"), notifications_path, class: "nav-link"
             %button.nav-link{type: "button", hidden: true, data: { pwa_target: "menuItem", action: "pwa#install menu#close" }}= t("pwa.menu_install")
             = button_to t("nav.sign_out"), session_path, method: :delete, class: "nav-link"
         .scrim{data: { action: "click->menu#close" }}

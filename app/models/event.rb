@@ -1,5 +1,6 @@
 class Event < ApplicationRecord
   STATUSES = %w[draft published cancelled].freeze
+  CHANGE_DELAY = 3.minutes # lets a burst of edits settle before members are notified
 
   belongs_to :event_type
   belongs_to :created_by, class_name: 'User', optional: true
@@ -19,6 +20,7 @@ class Event < ApplicationRecord
   validate :ends_after_start
   validate :deadline_before_start
   before_validation :default_registration_deadline
+  after_commit :queue_notifications, on: %i[create update]
 
   STATUSES.each do |s|
     define_method(:"#{s}?") { status == s }
@@ -90,6 +92,15 @@ class Event < ApplicationRecord
   end
 
   private
+    def queue_notifications
+      if saved_change_to_status? || previously_new_record?
+        EventNotificationJob.perform_later(id, 'event_published') if published?
+        EventNotificationJob.perform_later(id, 'event_cancelled') if cancelled?
+      elsif published? && saved_change_to_starts_at?
+        EventNotificationJob.set(wait: CHANGE_DELAY).perform_later(id, 'event_changed', 'time')
+      end
+    end
+
     # A blank deadline follows the start time; a deadline that sat at the old start moves with it.
     def default_registration_deadline
       return unless starts_at

@@ -17,6 +17,9 @@ class User < ApplicationRecord
   has_many :event_participations, dependent: :restrict_with_exception
   has_many :events, through: :event_participations
   has_many :dues_entries, dependent: :restrict_with_exception
+  has_many :push_subscriptions, dependent: :destroy
+  has_many :notification_preferences, dependent: :destroy
+  has_many :sent_notifications, dependent: :destroy
 
   normalizes :login, with: ->(v) { v.strip }
   normalizes :email, with: ->(v) { v.strip.downcase.presence }
@@ -59,6 +62,15 @@ class User < ApplicationRecord
   end
 
   def dues_summary = DuesSummary.for([ self ]).fetch(id)
+
+  # Formats a time with this member's own date and clock settings (used outside a request, e.g. in push texts).
+  def format_time(time)
+    time.in_time_zone.strftime("#{DATE_FORMATS.fetch(date_format)} #{TIME_FORMATS.fetch(time_format)}")
+  end
+
+  def format_date(date)
+    date.strftime(DATE_FORMATS.fetch(date_format))
+  end
 
   def self.find_by_login(login)
     login = login.to_s.strip.downcase

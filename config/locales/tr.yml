@@ -37,6 +37,7 @@ tr:
     menu: Menü
     more: Daha fazla
     sign_out: Çıkış
+    notifications: Bildirimler
   roles:
     root: Root
     manager: Sorumlu
@@ -58,6 +59,61 @@ tr:
       submit: Giriş yap
       show: Göster
       hide: Gizle
+  push:
+    event_published:
+      title: Yeni etkinlik
+      body: "%{name} · %{time}"
+    event_cancelled:
+      title: Etkinlik iptal edildi
+      body: "%{name} · %{time}"
+    event_changed_time:
+      title: Etkinlik saati değişti
+      body: "%{name} · yeni zaman %{time}"
+    event_changed_stops:
+      title: Biniş durakları değişti
+      body: "%{name} · %{time}"
+    deadline_reminder:
+      title: Kayıt süresi bitiyor
+      body: "%{name} · kayıt %{deadline} tarihinde kapanıyor"
+    dues_reminder:
+      title: Aidat hatırlatması
+      body: "Açık bakiyeniz: %{amount}."
+  notifications:
+    saved: Bildirim ayarları kaydedildi.
+    device_removed: Cihaz kaldırıldı.
+    show:
+      title: Bildirimler
+      this_device: Bu cihaz
+      enable: Bildirimleri aç
+      disable: Bu cihazda kapat
+      'on': Bu cihazda bildirimler açık.
+      'off': Bu cihazda bildirimler kapalı.
+      denied: Bu site için bildirimler tarayıcı ayarlarınızda engellenmiş.
+      unsupported: Bu tarayıcı bildirimleri desteklemiyor.
+      ios_install: "iPhone'da önce Baba'yı yükleyin: Paylaş'a, sonra Ana Ekrana Ekle'ye dokunun ve ana ekrandan açın."
+      unconfigured: Bildirimler bu sunucuda henüz kurulmadı.
+      kinds: Hangi bildirimleri almak istiyorsunuz
+      kind:
+        event_published:
+          name: Yeni etkinlikler
+          hint: Yeni bir etkinlik yayınlandığında.
+        event_changed:
+          name: Etkinlik değişiklikleri
+          hint: Katıldığınız bir etkinliğin saati veya biniş durağı değiştiğinde.
+        event_cancelled:
+          name: İptal edilen etkinlikler
+          hint: Katıldığınız bir etkinlik iptal edildiğinde.
+        deadline_reminder:
+          name: Kayıt son günü
+          hint: Bir etkinliğin kaydı kapanmadan 2 gün önce hatırlatma.
+        dues_reminder:
+          name: Aidat hatırlatması
+          hint: Açık borcunuz varken tutarıyla birlikte aylık hatırlatma.
+      devices: Cihazlarım
+      no_devices: Henüz cihaz yok.
+      added: "Eklendi: %{date}"
+      remove: Kaldır
+      confirm_remove: Bu cihaz kaldırılsın mı?
   passwords:
     edit:
       title: Parolayı değiştir
