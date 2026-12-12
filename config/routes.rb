@@ -49,9 +49,9 @@ Rails.application.routes.draw do
 
   root 'events#index'
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # Installable app: manifest and service worker are rendered from app/views/pwa/*
+  get 'manifest' => 'rails/pwa#manifest', as: :pwa_manifest, defaults: { format: :json }
+  get 'service-worker' => 'rails/pwa#service_worker', as: :pwa_service_worker, defaults: { format: :js }
 
   # Defines the root path route ("/")
   # root "posts#index"

@@ -4,6 +4,14 @@ tr:
   app:
     name: Cairn
     tagline: Her yürüyüş bir taş bırakır.
+  pwa:
+    description: Kulübünüz için yürüyüş takibi.
+    install: Hızlı erişim için Baba'yı telefonunuza yükleyin.
+    install_action: Yükle
+    ios: "Baba'yı yüklemek için Paylaş'a, sonra Ana Ekrana Ekle'ye dokunun."
+    update: Yeni bir sürüm var.
+    update_action: Yenile
+    dismiss: Kapat
   common:
     sort_by: Sırala
     no_results: Sonuç yok

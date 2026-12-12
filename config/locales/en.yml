@@ -2,6 +2,14 @@ en:
   app:
     name: Cairn
     tagline: Every hike leaves a stone.
+  pwa:
+    description: Hike tracking for your club.
+    install: Install Baba on your phone for quick access.
+    install_action: Install
+    ios: "Install Baba: tap Share, then Add to Home Screen."
+    update: A new version is available.
+    update_action: Reload
+    dismiss: Dismiss
   common:
     sort_by: Sort by
     no_results: No results

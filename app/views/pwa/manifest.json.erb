@@ -1,22 +1,21 @@
 {
-  "name": "Cairn",
-  "icons": [
-    {
-      "src": "/icon.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    },
-    {
-      "src": "/icon.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "maskable"
-    }
-  ],
+  "name": "Baba",
+  "short_name": "Baba",
+  "id": "/",
+  "lang": "tr",
+  "description": "<%= j I18n.t('pwa.description', locale: :tr) %>",
   "start_url": "/",
-  "display": "standalone",
   "scope": "/",
-  "description": "Cairn.",
-  "theme_color": "red",
-  "background_color": "red"
+  "display": "standalone",
+  "theme_color": "#ffc400",
+  "background_color": "#0d0b14",
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "<%= j I18n.t('nav.events', locale: :tr) %>", "url": "/events", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "<%= j I18n.t('nav.my_events', locale: :tr) %>", "url": "/my_events", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
 }

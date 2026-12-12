@@ -5,14 +5,16 @@
     %meta{name: "viewport", content: "width=device-width,initial-scale=1"}
     %meta{name: "view-transition", content: "same-origin"}
     %meta{name: "apple-mobile-web-app-capable", content: "yes"}
-    %meta{name: "application-name", content: "Cairn"}
+    %meta{name: "application-name", content: "Baba"}
+    %meta{name: "apple-mobile-web-app-title", content: "Baba"}
     %meta{name: "mobile-web-app-capable", content: "yes"}
     = csrf_meta_tags
     = csp_meta_tag
     = yield :head
+    %link{rel: "manifest", href: pwa_manifest_path}
     %link{rel: "icon", href: "/icon.png", type: "image/png"}
     %link{rel: "icon", href: "/icon.svg", type: "image/svg+xml"}
-    %link{rel: "apple-touch-icon", href: "/icon.png"}
+    %link{rel: "apple-touch-icon", href: "/apple-touch-icon.png"}
     = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
   %body{class: content_for(:body_class), data: { controller: "trail" }}
@@ -68,6 +70,10 @@
           %button.tab{type: "button", data: { action: "menu#toggle" }}
             = nav_icon(:menu)
             %span= t("nav.more")
+        .pwa-bar{hidden: true, role: "status", data: { controller: "pwa", pwa_worker_url_value: pwa_service_worker_path, pwa_install_value: t("pwa.install"), pwa_install_action_value: t("pwa.install_action"), pwa_ios_value: t("pwa.ios"), pwa_update_value: t("pwa.update"), pwa_update_action_value: t("pwa.update_action") }}
+          %span.pwa-message{data: { pwa_target: "message" }}
+          %button.pwa-action{type: "button", data: { pwa_target: "action", action: "pwa#act" }}
+          %button.pwa-dismiss{type: "button", "aria-label": t("pwa.dismiss"), data: { action: "pwa#dismiss" }} ×
     - else
       %main.container-page.container-guest
         - flash.each do |type, message|

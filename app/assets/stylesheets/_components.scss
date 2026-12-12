@@ -383,3 +383,45 @@ turbo-frame[busy] { opacity: .55; transition: opacity .15s; }
   .rate-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .25rem; }
   &.rate-current { border-color: var(--yellow); box-shadow: 0 0 0 1px var(--yellow), var(--glass-shadow); }
 }
+
+// Install / update prompt and the offline banner (see pwa_controller.js and the service worker).
+.pwa-bar {
+  position: fixed;
+  z-index: 20;
+  inset: auto .75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: .6rem .75rem;
+  border-radius: 12px;
+  background: #15171a;
+  color: #f4f1ea;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  font-size: .875rem;
+
+  &[hidden] { display: none; }
+  .pwa-message { flex: 1; }
+  .pwa-action { border: 0; border-radius: 8px; padding: .4rem .8rem; background: var(--yellow); color: #111; font-weight: 700; cursor: pointer; }
+  .pwa-dismiss { border: 0; background: none; color: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+}
+@media (max-width: 48rem) {
+  .pwa-bar { bottom: 4.5rem; }
+}
+body[data-offline-note] {
+  padding-top: 1.75rem;
+
+  &::before {
+    content: attr(data-offline-note);
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1000;
+    padding: .25rem .5rem;
+    background: var(--yellow);
+    color: #111;
+    font-size: .8rem;
+    font-weight: 600;
+    text-align: center;
+  }
+}

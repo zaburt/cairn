@@ -1,0 +1,125 @@
+// Baba service worker. Assets version: <%= Digest::SHA1.hexdigest(Rails.application.assets.load_path.assets.map(&:digest).sort.join)[0, 12] %>
+const ASSETS = 'baba-assets'
+const PAGES = 'baba-pages'
+const OFFLINE_URL = '/offline.html'
+const PRECACHE = [OFFLINE_URL, '/icon-192.png', '/icon-512.png', '/icon.svg']
+// Only these signed-in pages are kept for offline use; each is cleared on sign-in/out.
+const CACHEABLE = [/^\/events\/?$/, /^\/events\/\d+\/?$/, /^\/my_events\/?$/]
+const MAX_PAGES = 40
+const MAX_ASSETS = 150
+const NETWORK_TIMEOUT = 4000
+const NOTES = { tr: 'Çevrimdışı. Son güncelleme: ', en: 'Offline. Last updated: ' }
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(ASSETS).then((cache) => cache.addAll(PRECACHE)))
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    await trim(ASSETS, MAX_ASSETS)
+    await self.clients.claim()
+  })())
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting()
+  if (event.data && event.data.type === 'CACHE_ASSETS') event.waitUntil(cacheAssets(event.data.urls))
+})
+
+// The page that registered us already loaded its CSS and JS before we could see them; keep them too.
+async function cacheAssets(urls) {
+  const cache = await caches.open(ASSETS)
+  const fresh = []
+  for (const href of urls) {
+    const url = new URL(href, location.origin)
+    if (url.origin === location.origin && url.pathname.startsWith('/assets/') && !(await cache.match(url))) fresh.push(url.href)
+  }
+  await Promise.allSettled(fresh.map((href) => cache.add(href)))
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request
+  const url = new URL(request.url)
+  if (url.origin !== location.origin) return
+
+  // Signing in or out must never leave another user's pages on the device.
+  if (url.pathname === '/session' && request.method !== 'GET') {
+    event.waitUntil(caches.delete(PAGES))
+    return
+  }
+  if (request.method !== 'GET') return
+
+  if (url.pathname === '/session/new') {
+    event.waitUntil(caches.delete(PAGES))
+    return
+  }
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(cacheFirst(request))
+  } else if (isPage(request)) {
+    event.respondWith(pageResponse(request, url))
+  }
+})
+
+function isPage(request) {
+  return (request.headers.get('accept') || '').includes('text/html') && !request.headers.has('Turbo-Frame')
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(ASSETS)
+  const hit = await cache.match(request)
+  if (hit) return hit
+  const response = await fetch(request)
+  if (response.ok) cache.put(request, response.clone())
+  return response
+}
+
+async function pageResponse(request, url) {
+  const cacheable = CACHEABLE.some((pattern) => pattern.test(url.pathname))
+  const pages = await caches.open(PAGES)
+  const cached = cacheable ? await pages.match(request.url, { ignoreVary: true }) : null
+
+  try {
+    const fresh = fetchAndStore(request, cacheable, pages)
+    if (!cached) return await fresh
+    // Slow signal on the trail: fall back to the saved copy rather than waiting.
+    return await Promise.race([fresh, timeout(NETWORK_TIMEOUT)])
+  } catch (error) {
+    if (cached) return annotate(cached)
+    const offline = await (await caches.open(ASSETS)).match(OFFLINE_URL)
+    return offline || Response.error()
+  }
+}
+
+async function fetchAndStore(request, cacheable, pages) {
+  const response = await fetch(request)
+  const type = response.headers.get('content-type') || ''
+  if (cacheable && response.ok && !response.redirected && type.includes('text/html')) {
+    const copy = response.clone()
+    const headers = new Headers(copy.headers)
+    headers.set('x-baba-cached-at', String(Date.now()))
+    const stored = new Response(await copy.blob(), { status: copy.status, statusText: copy.statusText, headers })
+    await pages.put(request.url, stored)
+    await trim(PAGES, MAX_PAGES)
+  }
+  return response
+}
+
+function timeout(ms) {
+  return new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+}
+
+// Shows a banner (styled in CSS from body[data-offline-note]) with when the copy was saved.
+async function annotate(response) {
+  const html = await response.text()
+  const lang = (html.match(/<html[^>]*\blang="(\w+)"/) || [])[1] === 'en' ? 'en' : 'tr'
+  const saved = new Date(Number(response.headers.get('x-baba-cached-at')))
+  const note = NOTES[lang] + saved.toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' })
+  const headers = new Headers(response.headers)
+  return new Response(html.replace(/<body\b/, `<body data-offline-note="${note}"`), { status: 200, headers })
+}
+
+async function trim(name, max) {
+  const cache = await caches.open(name)
+  const keys = await cache.keys()
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((key) => cache.delete(key)))
+}
