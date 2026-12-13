@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -67,6 +67,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.integer "device_count"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "subscription_ids", default: [], null: false, array: true
     t.index ["sender_id"], name: "index_broadcasts_on_sender_id"
     t.index ["status"], name: "index_broadcasts_on_status"
   end

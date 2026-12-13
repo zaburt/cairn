@@ -11,6 +11,9 @@
     = f.label :user_ids, t(".recipients"), class: "field mt-4"
     = f.collection_select :user_ids, @users, :id, :name, {}, { multiple: true, class: "input", data: picker_data }
     %p.text-sm.text-muted= t(".recipients_hint")
+    = f.label :subscription_ids, t(".devices"), class: "field mt-4"
+    = f.select :subscription_ids, @devices.map { |d| ["#{d.user.name}: #{device_label(d.user_agent)} (#{fmt_date(d.created_at)})", d.id] }, {}, { multiple: true, class: "input", data: picker_data }
+    %p.text-sm.text-muted= t(".devices_hint")
 
     = f.label :title, t(".notification_title"), class: "field mt-4"
     = f.text_field :title, required: true, maxlength: Broadcast::MAX_TITLE, class: "input"

@@ -19,6 +19,13 @@ class PushNotifier
     user.push_subscriptions.count { |subscription| send_to(subscription, payload) }
   end
 
+  # Sends to one chosen device, whatever the owner's switches say. Returns true when the push service accepted it.
+  def self.deliver_to_device(subscription, title:, body:, url: '/')
+    raise NotConfigured, 'VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not set' unless configured?
+
+    send_to(subscription, { title: title, body: body, url: url }.to_json)
+  end
+
   def self.send_to(subscription, payload)
     config = Rails.application.config.x.vapid
     WebPush.payload_send(

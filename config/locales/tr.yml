@@ -99,6 +99,9 @@ tr:
       members:
         one: 1 üye
         other: "%{count} üye"
+      devices:
+        one: 1 cihaz
+        other: "%{count} cihaz"
       cancel: İptal et
       confirm_cancel: Zamanlanmış bu bildirim iptal edilsin mi?
     new:
@@ -107,6 +110,8 @@ tr:
       everyone: Herkes
       recipients: Üyeler
       recipients_hint: '"Herkes" seçiliyse yok sayılır. Kayıtlı cihazı olmayan üyeler bildirim almaz.'
+      devices: Tek tek cihazlar
+      devices_hint: Yalnızca seçilen cihazlara gönderir, örneğin kendi telefonunuzu denemek için. Yukarıda seçilen üyelerin cihazları zaten alır.
       notification_title: Başlık
       body: Mesaj
       url: Bağlantı (isteğe bağlı)
@@ -156,6 +161,7 @@ tr:
           name: Aidat hatırlatması
           hint: Açık borcunuz varken tutarıyla birlikte aylık hatırlatma.
       devices: Cihazlarım
+      unknown_device: Bilinmeyen cihaz
       no_devices: Henüz cihaz yok.
       added: "Eklendi: %{date}"
       remove: Kaldır
@@ -244,6 +250,7 @@ tr:
         body: Mesaj
         url: Bağlantı
         user_ids: Üyeler
+        subscription_ids: Cihazlar
         scheduled_for: Gönderim zamanı
       event:
         name: Ad

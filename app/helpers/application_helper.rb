@@ -113,6 +113,36 @@ module ApplicationHelper
                                                                                   end)
   end
 
+  # Short device name from a browser user agent, e.g. "Android Chrome".
+  def device_label(user_agent)
+    ua = user_agent.to_s
+    os = case ua
+         when /Android/ then 'Android'
+         when /iPhone|iPad/ then 'iOS'
+         when /Windows/ then 'Windows'
+         when /Mac OS/ then 'macOS'
+         when /Linux/ then 'Linux'
+         else t('notifications.show.unknown_device')
+         end
+    browser = case ua
+              when /SamsungBrowser/ then 'Samsung Internet'
+              when /Firefox|FxiOS/ then 'Firefox'
+              when /Edg/ then 'Edge'
+              when /Chrome|CriOS/ then 'Chrome'
+              when /Safari/ then 'Safari'
+              end
+    [ os, browser ].compact.join(' ')
+  end
+
+  def broadcast_audience(broadcast)
+    return t('broadcasts.new.everyone') if broadcast.everyone?
+
+    parts = []
+    parts << t('broadcasts.index.members', count: broadcast.user_ids.size) if broadcast.user_ids.any?
+    parts << t('broadcasts.index.devices', count: broadcast.subscription_ids.size) if broadcast.subscription_ids.any?
+    parts.to_sentence
+  end
+
   def picker_data = { controller: 'picker', picker_no_results_value: t('common.no_results') }
 
   # Searchable chip picker that submits with the surrounding autosubmit form; name is posted as name[].

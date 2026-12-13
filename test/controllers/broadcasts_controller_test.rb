@@ -49,6 +49,22 @@ class BroadcastsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'a single chosen device gets it and the same member\'s other devices do not' do
+    phone = users(:member).push_subscriptions.create!(endpoint: 'https://push.example/phone', p256dh: 'p', auth: 'a')
+    users(:member).push_subscriptions.create!(endpoint: 'https://push.example/laptop', p256dh: 'p', auth: 'a')
+    add_device(users(:inactive))
+    sign_in_as users(:root)
+    get new_broadcast_path
+    assert_select 'select[name="broadcast[subscription_ids][]"] option', 2
+    with_fake_push do |sent|
+      perform_enqueued_jobs { post broadcasts_path, params: params_for(user_ids: [], subscription_ids: [ phone.id ]) }
+      assert_equal [ 'https://push.example/phone' ], sent.pluck(:endpoint)
+    end
+    assert_equal [ 1, 1 ], [ Broadcast.last.recipient_count, Broadcast.last.device_count ]
+    get broadcasts_path
+    assert_response :success
+  end
+
   test 'a scheduled one waits, can be cancelled and then never sends' do
     add_device(users(:member))
     sign_in_as users(:root)

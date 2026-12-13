@@ -21,7 +21,10 @@ class Broadcast < ApplicationRecord
 
   scope :latest_first, -> { order(Arel.sql('COALESCE(broadcasts.scheduled_for, broadcasts.created_at) DESC')) }
 
-  before_validation { self.user_ids = Array(user_ids).compact_blank.map(&:to_i).uniq }
+  before_validation do
+    self.user_ids = Array(user_ids).compact_blank.map(&:to_i).uniq
+    self.subscription_ids = Array(subscription_ids).compact_blank.map(&:to_i).uniq
+  end
 
   # Only paths inside the app: a pushed link must never lead to another site.
   def self.safe_url?(url)
@@ -31,6 +34,14 @@ class Broadcast < ApplicationRecord
   def recipients
     scope = User.where(active: true)
     everyone? ? scope : scope.where(id: user_ids)
+  end
+
+  # Devices picked one by one, for members who are not already recipients (those get every device anyway).
+  def extra_devices(members)
+    return PushSubscription.none if subscription_ids.empty?
+
+    PushSubscription.where(id: subscription_ids, user_id: User.where(active: true).select(:id))
+                    .where.not(user_id: members.map(&:id)).includes(:user)
   end
 
   def cancel! # rubocop:disable Naming/PredicateMethod
@@ -47,7 +58,9 @@ class Broadcast < ApplicationRecord
     members.each do |user|
       devices += PushNotifier.deliver(user, kind: 'broadcast', title: title, body: body, url: url, force: true)
     end
-    update_columns(recipient_count: members.size, device_count: devices)
+    extra = extra_devices(members).to_a
+    extra.each { |device| devices += 1 if PushNotifier.deliver_to_device(device, title: title, body: body, url: url) }
+    update_columns(recipient_count: members.size + extra.map(&:user_id).uniq.size, device_count: devices)
     true
   end
 
@@ -57,7 +70,7 @@ class Broadcast < ApplicationRecord
     end
 
     def recipients_present
-      errors.add(:user_ids, :blank) if !everyone? && user_ids.empty?
+      errors.add(:user_ids, :blank) if !everyone? && user_ids.empty? && subscription_ids.empty?
     end
 
     def scheduled_in_the_future

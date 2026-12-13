@@ -7,7 +7,7 @@ class BroadcastsController < ApplicationController
 
   def new
     @broadcast = Broadcast.new
-    @users = recipients_scope
+    load_choices
   end
 
   def create
@@ -32,14 +32,17 @@ class BroadcastsController < ApplicationController
   end
 
   private
-    def recipients_scope = User.where(active: true).order(:name)
+    def load_choices
+      @users = User.where(active: true).order(:name)
+      @devices = PushSubscription.joins(:user).merge(@users).includes(:user).order('users.name', :created_at)
+    end
 
     def broadcast_params
-      params.expect(broadcast: [ :title, :body, :url, :everyone, :scheduled_for, { user_ids: [] } ])
+      params.expect(broadcast: [ :title, :body, :url, :everyone, :scheduled_for, { user_ids: [] }, { subscription_ids: [] } ])
     end
 
     def render_form(error)
-      @users = recipients_scope
+      load_choices
       flash.now[:alert] = error
       render :new, status: :unprocessable_content
     end

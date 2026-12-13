@@ -97,6 +97,9 @@ en:
       members:
         one: 1 member
         other: "%{count} members"
+      devices:
+        one: 1 device
+        other: "%{count} devices"
       cancel: Cancel
       confirm_cancel: Cancel this scheduled notification?
     new:
@@ -105,6 +108,8 @@ en:
       everyone: Everyone
       recipients: Members
       recipients_hint: Ignored when "Everyone" is ticked. Members without a registered device get nothing.
+      devices: Single devices
+      devices_hint: Send to just these devices, for example to test your own phone. Devices of members chosen above get it anyway.
       notification_title: Title
       body: Message
       url: Link (optional)
@@ -154,6 +159,7 @@ en:
           name: Dues reminder
           hint: A monthly reminder, with the amount, while you have an open debt.
       devices: My devices
+      unknown_device: Unknown device
       no_devices: No devices yet.
       added: "Added %{date}"
       remove: Remove
@@ -228,6 +234,7 @@ en:
         body: Message
         url: Link
         user_ids: Members
+        subscription_ids: Devices
         scheduled_for: Send at
       event:
         name: Name

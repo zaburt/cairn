@@ -20,7 +20,7 @@
         - when "sent"
           = t(".sent_line", time: fmt_time(broadcast.sent_at), sender: broadcast.sender.name, members: broadcast.recipient_count.to_i, devices: broadcast.device_count.to_i)
         - when "scheduled"
-          = t(".scheduled_line", time: (broadcast.scheduled_for ? fmt_time(broadcast.scheduled_for) : t(".now")), sender: broadcast.sender.name, to: (broadcast.everyone? ? t("broadcasts.new.everyone") : t(".members", count: broadcast.user_ids.size)))
+          = t(".scheduled_line", time: (broadcast.scheduled_for ? fmt_time(broadcast.scheduled_for) : t(".now")), sender: broadcast.sender.name, to: (broadcast.everyone? ? t("broadcasts.new.everyone") : broadcast_audience(broadcast)))
         - else
           = t(".cancelled_line", sender: broadcast.sender.name)
       - if broadcast.scheduled?
