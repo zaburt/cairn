@@ -17,6 +17,8 @@ export default class extends Controller {
       altInput: true,
       altFormat: this.dateOnlyValue ? date : `${date} ${twentyFour ? "H:i" : "h:i K"}`,
       allowInput: this.dateOnlyValue,
+      // The native phone picker can drop the time part, so always use the same calendar with a time row.
+      disableMobile: true,
       locale: this.localeValue === "tr" ? Turkish : "default"
     })
   }
