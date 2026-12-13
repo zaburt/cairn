@@ -34,7 +34,9 @@ class PushNotifier
       p256dh: subscription.p256dh,
       auth: subscription.auth,
       vapid: { subject: config[:subject], public_key: config[:public_key], private_key: config[:private_key] },
-      ttl: 24 * 60 * 60
+      ttl: 24 * 60 * 60,
+      # The gem defaults to normal, which Android defers while the phone is dozing.
+      urgency: 'high'
     )
     subscription.update_columns(last_used_at: Time.current)
     true
