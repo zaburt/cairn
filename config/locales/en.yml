@@ -107,7 +107,7 @@ en:
       hint: Sent as written to every device of the chosen members, whatever their notification switches say.
       everyone: Everyone
       recipients: Members
-      recipients_hint: Ignored when "Everyone" is ticked. Members without a registered device get nothing.
+      recipients_hint: Ignored when "Everyone" is ticked. If you choose no members and no devices, it goes to everyone. Members without a registered device get nothing.
       devices: Single devices
       devices_hint: Send to just these devices, for example to test your own phone. Devices of members chosen above get it anyway.
       notification_title: Title

@@ -109,7 +109,7 @@ tr:
       hint: Seçilen üyelerin tüm cihazlarına, bildirim ayarlarına bakılmadan yazıldığı gibi gönderilir.
       everyone: Herkes
       recipients: Üyeler
-      recipients_hint: '"Herkes" seçiliyse yok sayılır. Kayıtlı cihazı olmayan üyeler bildirim almaz.'
+      recipients_hint: '"Herkes" seçiliyse yok sayılır. Üye ve cihaz seçmezseniz herkese gider. Kayıtlı cihazı olmayan üyeler bildirim almaz.'
       devices: Tek tek cihazlar
       devices_hint: Yalnızca seçilen cihazlara gönderir, örneğin kendi telefonunuzu denemek için. Yukarıda seçilen üyelerin cihazları zaten alır.
       notification_title: Başlık

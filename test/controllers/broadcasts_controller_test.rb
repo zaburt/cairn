@@ -49,6 +49,17 @@ class BroadcastsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'choosing nobody sends to everyone' do
+    add_device(users(:member))
+    add_device(users(:inactive))
+    sign_in_as users(:root)
+    with_fake_push do |sent|
+      perform_enqueued_jobs { post broadcasts_path, params: params_for(user_ids: []) }
+      assert_equal [ 'https://push.example/member' ], sent.pluck(:endpoint)
+    end
+    assert Broadcast.last.everyone?
+  end
+
   test 'a single chosen device gets it and the same member\'s other devices do not' do
     phone = users(:member).push_subscriptions.create!(endpoint: 'https://push.example/phone', p256dh: 'p', auth: 'a')
     users(:member).push_subscriptions.create!(endpoint: 'https://push.example/laptop', p256dh: 'p', auth: 'a')
@@ -91,10 +102,10 @@ class BroadcastsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'rejects links to other sites, empty text, empty recipients and the past' do
+  test 'rejects links to other sites, empty text and the past' do
     sign_in_as users(:root)
     with_fake_push do
-      [ { url: 'https://evil.example' }, { url: '//evil.example' }, { title: '' }, { user_ids: [] },
+      [ { url: 'https://evil.example' }, { url: '//evil.example' }, { title: '' },
         { scheduled_for: 1.day.ago.strftime('%Y-%m-%dT%H:%M') } ].each do |override|
         assert_no_enqueued_jobs { post broadcasts_path, params: params_for(**override) }
         assert_response :unprocessable_content

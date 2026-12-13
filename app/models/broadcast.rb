@@ -12,7 +12,6 @@ class Broadcast < ApplicationRecord
   validates :body, presence: true, length: { maximum: MAX_BODY }
   validates :status, inclusion: { in: STATUSES }
   validate :url_stays_in_app
-  validate :recipients_present
   validate :scheduled_in_the_future, on: :create
 
   STATUSES.each do |s|
@@ -24,6 +23,8 @@ class Broadcast < ApplicationRecord
   before_validation do
     self.user_ids = Array(user_ids).compact_blank.map(&:to_i).uniq
     self.subscription_ids = Array(subscription_ids).compact_blank.map(&:to_i).uniq
+    # Nobody chosen means everyone.
+    self.everyone = true if user_ids.empty? && subscription_ids.empty?
   end
 
   # Only paths inside the app: a pushed link must never lead to another site.
@@ -67,10 +68,6 @@ class Broadcast < ApplicationRecord
   private
     def url_stays_in_app
       errors.add(:url, :invalid) unless Broadcast.safe_url?(url.to_s)
-    end
-
-    def recipients_present
-      errors.add(:user_ids, :blank) if !everyone? && user_ids.empty? && subscription_ids.empty?
     end
 
     def scheduled_in_the_future
