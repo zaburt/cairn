@@ -5,10 +5,12 @@ min_threads = ENV.fetch("RAILS_MIN_THREADS", max_threads).to_i
 threads min_threads, max_threads
 
 # Run the Solid Queue supervisor (job workers and the recurring scheduler) inside Puma.
-plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
-# Run its dispatcher, worker and scheduler as threads instead of forked processes (saves memory).
-# Set SOLID_QUEUE_MODE=fork to go back to separate processes.
-solid_queue_mode ENV.fetch("SOLID_QUEUE_MODE", "async").to_sym
+if ENV["SOLID_QUEUE_IN_PUMA"]
+  plugin :solid_queue
+  # Run its dispatcher, worker and scheduler as threads instead of forked processes (saves memory).
+  # Set SOLID_QUEUE_MODE=fork to go back to separate processes.
+  solid_queue_mode ENV.fetch("SOLID_QUEUE_MODE", "async").to_sym
+end
 
 port ENV.fetch("PORT", 3000).to_i
 
