@@ -11,8 +11,16 @@
         %div= render "device", device: device
         = button_to t("notifications.show.remove"), device_notification_setting_path(@user, device_id: device.id), method: :delete,
           class: "btn btn-danger btn-sm", form: { data: { turbo_confirm: t("notifications.show.confirm_remove") } }
-    - if @devices.any?
-      = button_to t("notification_settings.send_test"), send_test_notification_setting_path(@user), class: "btn btn-secondary mt-4"
+
+  - if @devices.any?
+    = form_with url: send_test_notification_setting_path(@user), class: "card mb-4" do |f|
+      %h2= t("notification_settings.send_test")
+      %p.text-sm.text-muted= t("notification_settings.send_hint")
+      = f.label :title, t("notification_settings.message_title"), class: "field mt-3"
+      = f.text_field :title, maxlength: Broadcast::MAX_TITLE, placeholder: t("notifications.test_title"), class: "input"
+      = f.label :body, t("notification_settings.message_body"), class: "field mt-3"
+      = f.text_area :body, maxlength: Broadcast::MAX_BODY, rows: 3, placeholder: t("notifications.test_body"), class: "input"
+      = f.submit t("notification_settings.send"), class: "btn btn-secondary mt-4"
 
   = form_with url: notification_setting_path(@user), method: :patch, class: "card" do |f|
     %h2= t("notifications.show.kinds")

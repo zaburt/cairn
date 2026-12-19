@@ -126,7 +126,11 @@ en:
       push_service: Push service
     back: "‹ All devices"
     saved: Notification settings saved.
-    send_test: Send a test notification
+    send_test: Send a notification
+    send_hint: Goes to all of this member's devices, whatever their switches say. Leave a field empty to use the test text.
+    message_title: Title
+    message_body: Message
+    send: Send
     index:
       title: Devices and notifications
       hint: "%{devices} devices from %{members} members. Open a member to change their switches or remove a device."

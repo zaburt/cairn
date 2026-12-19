@@ -24,8 +24,9 @@ class NotificationSettingsController < ApplicationController
   def send_test
     return redirect_to notification_setting_path(@user), alert: t('notifications.unconfigured') unless PushNotifier.configured?
 
-    sent = PushNotifier.deliver(@user, kind: 'test', force: true, url: notifications_path,
-                                       title: t('notifications.test_title'), body: t('notifications.test_body'))
+    title = params[:title].to_s.strip.first(Broadcast::MAX_TITLE).presence || t('notifications.test_title')
+    body = params[:body].to_s.strip.first(Broadcast::MAX_BODY).presence || t('notifications.test_body')
+    sent = PushNotifier.deliver(@user, kind: 'test', force: true, url: notifications_path, title: title, body: body)
     redirect_to notification_setting_path(@user), notice: t('notifications.test_sent', count: sent)
   end
 

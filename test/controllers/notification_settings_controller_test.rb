@@ -45,6 +45,8 @@ class NotificationSettingsControllerTest < ActionDispatch::IntegrationTest
     with_fake_push do |sent|
       post send_test_notification_setting_path(member)
       assert_equal 1, sent.size
+      post send_test_notification_setting_path(member), params: { title: 'Hello', body: 'Bus leaves at 8' }
+      assert_equal({ 'title' => 'Hello', 'body' => 'Bus leaves at 8' }, sent.last[:message].slice('title', 'body'))
     end
     delete device_notification_setting_path(member, device_id: device.id)
     assert_not PushSubscription.exists?(device.id)
