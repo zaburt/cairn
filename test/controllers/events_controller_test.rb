@@ -15,6 +15,16 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'html[data-theme=dark]'
   end
 
+  test 'only root sees the app version' do
+    sign_in_as users(:member)
+    get events_path
+    assert_select '.app-version', count: 0
+    delete session_path
+    sign_in_as users(:root)
+    get events_path
+    assert_select '.app-version', text: /\A\d+\.\d+\.\d+/
+  end
+
   test 'member sees published and cancelled but not drafts' do
     sign_in_as users(:member)
     get events_path

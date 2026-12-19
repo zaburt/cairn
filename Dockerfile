@@ -40,6 +40,9 @@ RUN bundle install --jobs "$(nproc)" && \
 
 COPY . .
 
+# .git is part of the build context only to record the revision; it is not kept in the image.
+RUN if [ ! -s REVISION ] && [ -d .git ]; then echo "$(git rev-parse --short=8 HEAD) $(git log -1 --format=%cs)" > REVISION || true; fi; rm -rf .git
+
 # These files are git-ignored, so a fresh checkout only has the samples.
 RUN cp -n config/database.yml.example config/database.yml && \
     cp -n config/storage.yml.sample config/storage.yml && \
@@ -57,6 +60,9 @@ COPY --from=build /usr/local/bundle /usr/local/bundle
 COPY --from=build --chown=rails:rails /app /app
 
 RUN mkdir -p log tmp storage && chown -R rails:rails log tmp storage
+
+ARG APP_REVISION=""
+ENV APP_REVISION=$APP_REVISION
 
 USER rails
 

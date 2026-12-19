@@ -1,0 +1,52 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "3e588f24cec33012c3122797e4d5d88b531053976ab6c03c325905164a20f2ba",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/report.rb",
+      "line": 74,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "users.joins(\"LEFT JOIN (#{stats_sql}) stats ON stats.user_id = users.id\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Report",
+        "method": "member_stats"
+      },
+      "user_input": "stats_sql",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "False positive: the SQL is a subquery built by ActiveRecord with quoted values and fixed status names; sort columns come from whitelists."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "492115a38e8a1b9c93bd25a1ca79fa453e187a5a4b5763b2288b4fae074fe47a",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/report.rb",
+      "line": 47,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "events.joins(:event_type).joins(\"LEFT JOIN (#{event_stats_sql}) stats ON stats.event_id = events.id\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Report",
+        "method": "event_stats"
+      },
+      "user_input": "event_stats_sql",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "False positive: the SQL is a subquery built by ActiveRecord with quoted values and fixed status names; sort columns come from whitelists."
+    }
+  ],
+  "updated": "2026-12-19",
+  "brakeman_version": "8.1.1"
+}

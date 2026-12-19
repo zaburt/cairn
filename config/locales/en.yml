@@ -21,6 +21,7 @@ en:
     cancel: Cancel
     edit: Edit
   nav:
+    version: App version
     reports: Reports
     my_events: My events
     events: Events

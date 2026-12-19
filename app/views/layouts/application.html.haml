@@ -63,6 +63,8 @@
             = link_to t("nav.notifications"), notifications_path, class: "nav-link"
             %button.nav-link{type: "button", hidden: true, data: { pwa_target: "menuItem", action: "pwa#install menu#close" }}= t("pwa.menu_install")
             = button_to t("nav.sign_out"), session_path, method: :delete, class: "nav-link"
+            - if current_user.root?
+              %p.app-version{title: t("nav.version")}= app_version
         .scrim{data: { action: "click->menu#close" }}
         .workspace
           %header.mobilebar

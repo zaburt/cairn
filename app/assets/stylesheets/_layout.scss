@@ -35,6 +35,8 @@
 .sidenav, .sidefoot { display: flex; flex-direction: column; gap: 2px; }
 .sidefoot { margin-top: auto; padding-top: .75rem; border-top: 1px solid var(--nav-line); }
 
+.app-version { margin: .5rem .6rem 0; font-size: .7rem; color: var(--on-header); opacity: .6; }
+
 .nav-link[hidden] { display: none; }
 .nav-link {
   display: flex;

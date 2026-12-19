@@ -23,6 +23,7 @@ tr:
     cancel: Vazgeç
     edit: Düzenle
   nav:
+    version: Uygulama sürümü
     reports: Raporlar
     my_events: Etkinliklerim
     events: Etkinlikler
