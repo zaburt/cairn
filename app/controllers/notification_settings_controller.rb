@@ -4,8 +4,8 @@ class NotificationSettingsController < ApplicationController
   before_action :load_user, except: :index
 
   def index
-    @users = User.active.includes(:push_subscriptions, :notification_preferences).order(:name)
-                 .sort_by { |user| [ user.push_subscriptions.empty? ? 1 : 0, user.name.to_s.downcase ] }
+    @devices = PushSubscription.joins(:user).merge(User.active).includes(user: :notification_preferences)
+                               .order('lower(users.name)', :created_at)
   end
 
   def show

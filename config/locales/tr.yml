@@ -123,22 +123,25 @@ tr:
       send: Gönder
       confirm: Bu bildirim gönderilsin veya zamanlansın mı?
   notification_settings:
+    device:
+      browser: Tarayıcı
+      push_service: Bildirim servisi
     back: "‹ Tüm cihazlar"
     saved: Bildirim ayarları kaydedildi.
     send_test: Deneme bildirimi gönder
     index:
       title: Cihazlar ve bildirimler
-      hint: "%{members} üyeden %{devices} cihaz. Cihazlarını görmek ve ayarlarını değiştirmek için bir üyeye tıklayın."
-      no_devices: Kayıtlı cihaz yok
-      device_count:
-        one: 1 cihaz
-        other: "%{count} cihaz"
+      hint: "%{members} üyeden %{devices} cihaz. Ayarları değiştirmek veya cihaz kaldırmak için bir üyeye tıklayın."
+      empty: Henüz kimse bildirimleri açmadı.
+      member: Üye
+      device: Cihaz
+      added: Eklendi
+      last_push: Son bildirim
+      switches: Kapalı olanlar
+      manage: Yönet
       last_used: "Son bildirim: %{time}"
       never: hiç
-      all_on: Hepsi açık
-      some_off:
-        one: 1 ayar kapalı
-        other: "%{count} ayar kapalı"
+      all_on: Kapalı yok
   notifications:
     saved: Bildirim ayarları kaydedildi.
     too_many: Çok fazla deneme. Bir dakika bekleyin.

@@ -17,9 +17,22 @@ class NotificationSettingsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:root)
     get notification_settings_path
     assert_response :success
-    assert_select 'a', text: users(:member).name
+    assert_select 'td a', text: users(:member).name
+    assert_select 'td a', text: users(:other_member).name, count: 0
     get notification_setting_path(users(:member))
     assert_response :success
+  end
+
+  test 'root sees the full device details on the member page' do
+    device = add_device(users(:member))
+    device.update!(user_agent: 'Mozilla/5.0 (Linux; Android 14) Chrome/120')
+    sign_in_as users(:root)
+    get user_path(users(:member))
+    assert_select 'dd', text: %r{Mozilla/5\.0 \(Linux; Android 14\)}
+    delete session_path
+    sign_in_as users(:manager)
+    get user_path(users(:member))
+    assert_select 'dd', text: /Mozilla/, count: 0
   end
 
   test 'root updates a members switches, removes a device and sends a test' do

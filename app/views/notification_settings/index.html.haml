@@ -1,20 +1,32 @@
 %h1.mb-1= t(".title")
-%p.text-muted.mb-4= t(".hint", devices: @users.sum { |u| u.push_subscriptions.size }, members: @users.count { |u| u.push_subscriptions.any? })
+%p.text-muted.mb-4= t(".hint", devices: @devices.size, members: @devices.map(&:user_id).uniq.size)
 
-.card
-  - @users.each do |user|
-    - devices = user.push_subscriptions
-    - off = NotificationPreference::KINDS.count { |kind| user.notification_preferences.any? { |p| p.kind == kind && !p.enabled } }
-    .flex.flex-wrap.items-center.justify-between.gap-2.py-2
-      %div
-        = link_to user.name, notification_setting_path(user), class: "font-semibold"
-        %br
-        %span.text-sm.text-muted
-          - if devices.empty?
-            = t(".no_devices")
-          - else
-            = t(".device_count", count: devices.size)
-            = " · "
-            = t(".last_used", time: devices.filter_map(&:last_used_at).max ? fmt_time(devices.filter_map(&:last_used_at).max) : t(".never"))
-      - if devices.any?
-        %span.chip{class: off.zero? ? "chip-published" : "chip-type"}= off.zero? ? t(".all_on") : t(".some_off", count: off)
+- if @devices.empty?
+  .card.text-center
+    %p.text-muted= t(".empty")
+- else
+  .card.p-0.table-scroll
+    %table.table
+      %thead
+        %tr
+          %th= t(".member")
+          %th= t(".device")
+          %th= t(".added")
+          %th= t(".last_push")
+          %th= t(".switches")
+          %th
+      %tbody
+        - @devices.each do |device|
+          - off = device.user.notification_preferences.reject(&:enabled).map(&:kind) & NotificationPreference::KINDS
+          %tr
+            %td.nowrap= link_to device.user.name, notification_setting_path(device.user)
+            %td.nowrap= device_label(device.user_agent)
+            %td.nowrap= fmt_date(device.created_at)
+            %td.nowrap= device.last_used_at ? fmt_time(device.last_used_at) : t(".never")
+            %td
+              - if off.empty?
+                %span.chip.chip-published= t(".all_on")
+              - else
+                - off.each do |kind|
+                  %span.chip.chip-cancelled= t("notifications.show.kind.#{kind}.name")
+            %td.nowrap= link_to t(".manage"), notification_setting_path(device.user)

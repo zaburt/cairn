@@ -121,22 +121,25 @@ en:
       send: Send
       confirm: Send or schedule this notification?
   notification_settings:
+    device:
+      browser: Browser
+      push_service: Push service
     back: "‹ All devices"
     saved: Notification settings saved.
     send_test: Send a test notification
     index:
       title: Devices and notifications
-      hint: "%{devices} devices from %{members} members. Open a member to see their devices and change their switches."
-      no_devices: No device registered
-      device_count:
-        one: 1 device
-        other: "%{count} devices"
+      hint: "%{devices} devices from %{members} members. Open a member to change their switches or remove a device."
+      empty: Nobody has turned notifications on yet.
+      member: Member
+      device: Device
+      added: Added
+      last_push: Last push
+      switches: Switched off
+      manage: Manage
       last_used: "Last push: %{time}"
       never: never
-      all_on: All on
-      some_off:
-        one: 1 switch off
-        other: "%{count} switches off"
+      all_on: Nothing off
   notifications:
     saved: Notification settings saved.
     too_many: Too many tests. Wait a minute.

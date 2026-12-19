@@ -8,12 +8,7 @@
       %p.text-muted= t("notifications.show.no_devices")
     - @devices.each do |device|
       .flex.flex-wrap.items-center.justify-between.gap-2.mt-3
-        %span.text-sm
-          = device_label(device.user_agent)
-          %br
-          %span.text-muted= t("notifications.show.added", date: fmt_date(device.created_at))
-          %br
-          %span.text-muted= t("notification_settings.index.last_used", time: device.last_used_at ? fmt_time(device.last_used_at) : t("notification_settings.index.never"))
+        %div= render "device", device: device
         = button_to t("notifications.show.remove"), device_notification_setting_path(@user, device_id: device.id), method: :delete,
           class: "btn btn-danger btn-sm", form: { data: { turbo_confirm: t("notifications.show.confirm_remove") } }
     - if @devices.any?

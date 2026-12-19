@@ -31,6 +31,16 @@
 - if private_ok
   = render "dues", user: @user
 
+- if can?(:manage, :notification_settings)
+  .card.mt-4.max-w-lg
+    .flex.flex-wrap.items-center.justify-between.gap-2
+      %h2.m-0= t("notification_settings.index.title")
+      = link_to t("notification_settings.index.manage"), notification_setting_path(@user), class: "text-sm"
+    - if @user.push_subscriptions.empty?
+      %p.text-muted.mt-2= t("notifications.show.no_devices")
+    - @user.push_subscriptions.order(:created_at).each do |device|
+      .mt-3= render "notification_settings/device", device: device
+
 - if @participations
   .card.mt-4.max-w-lg{data: { controller: ("summit" if @user == current_user), summit_stones_value: @stones, summit_message_value: t(".summit", count: @stones) }}
     %h2.mt-0= t(".stones", count: @stones)
