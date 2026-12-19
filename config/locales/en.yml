@@ -35,6 +35,7 @@ en:
     more: More
     sign_out: Sign out
     broadcast: Send notification
+    devices: Devices
     notifications: Notifications
   roles:
     root: Root
@@ -119,6 +120,23 @@ en:
       scheduled_hint: Leave empty to send now. Scheduled notifications can be cancelled from the history.
       send: Send
       confirm: Send or schedule this notification?
+  notification_settings:
+    back: "‹ All devices"
+    saved: Notification settings saved.
+    send_test: Send a test notification
+    index:
+      title: Devices and notifications
+      hint: "%{devices} devices from %{members} members. Open a member to see their devices and change their switches."
+      no_devices: No device registered
+      device_count:
+        one: 1 device
+        other: "%{count} devices"
+      last_used: "Last push: %{time}"
+      never: never
+      all_on: All on
+      some_off:
+        one: 1 switch off
+        other: "%{count} switches off"
   notifications:
     saved: Notification settings saved.
     too_many: Too many tests. Wait a minute.

@@ -90,14 +90,27 @@ class User < ApplicationRecord
     end
   end
 
-  # A unique login for people created without one, e.g. "ayse-demir" or "ayse-demir-2".
+  # A unique login for people created without one: "ayse.demir" (first and last name, Turkish
+  # letters folded to ASCII, middle names left out). If taken, the middle names are tried
+  # ("ayse.nur.demir"), then a number is appended ("ayse.demir2").
   def self.unique_login_for(name)
-    base = name.to_s.parameterize.presence || 'guest'
-    candidate = base
-    suffix = 1
-    candidate = "#{base}-#{suffix += 1}" while where('lower(login) = ?', candidate).exists?
-    candidate
+    words = name.to_s.split.filter_map { |word| word.parameterize.presence }
+    return numbered_login('guest') if words.empty?
+
+    short = [ words.first, words.last ].uniq.join('.')
+    [ short, words.join('.') ].uniq.each { |candidate| return candidate unless login_taken?(candidate) }
+    numbered_login(short)
   end
+
+  def self.numbered_login(base)
+    return base unless login_taken?(base)
+
+    suffix = 2
+    suffix += 1 while login_taken?("#{base}#{suffix}")
+    "#{base}#{suffix}"
+  end
+
+  def self.login_taken?(login) = where('lower(login) = ?', login).exists?
 
   def self.valid_tckn?(value)
     return false unless value.to_s.match?(/\A[1-9]\d{10}\z/)

@@ -15,6 +15,15 @@ class UserTest < ActiveSupport::TestCase
     assert_not build(login: 'MEMBER').valid?
   end
 
+  test 'generated logins are first.last in ASCII, trying middle names only on a clash' do
+    assert_equal 'ayse.yilmaz', User.unique_login_for('Ayşe Yılmaz')
+    assert_equal 'ayse.yilmaz', User.unique_login_for('Ayşe Nur Yılmaz')
+    assert_equal 'ayse', User.unique_login_for('Ayşe')
+    User.create!(login: 'ayse.yilmaz', name: 'Ayşe Yılmaz', password: 'password1')
+    assert_equal 'ayse.nur.yilmaz', User.unique_login_for('Ayşe Nur Yılmaz')
+    assert_equal 'ayse.yilmaz2', User.unique_login_for('Ayşe Yılmaz')
+  end
+
   test 'email is optional, normalized and unique' do
     assert build(email: '').valid?
     assert_nil build(email: '').email

@@ -34,7 +34,7 @@ class EventParticipationsControllerTest < ActionDispatch::IntegrationTest
     end
     user = User.find_by!(name: 'Ayşe Yılmaz')
     assert user.guest?
-    assert_equal 'ayse-yilmaz', user.login
+    assert_equal 'ayse.yilmaz', user.login
     assert_nil User.authenticate_login(user.login, '')
     assert EventParticipation.exists?(user: user, event: events(:upcoming))
   end

@@ -12,7 +12,7 @@ class ImporterTest < ActiveSupport::TestCase
     ayse = User.find_by!(login: 'ayse')
     assert ayse.must_change_password?
     assert_equal 2, result.passwords.size
-    assert User.find_by!(login: 'burak-celik').guest?
+    assert User.find_by!(login: 'burak.celik').guest?
     assert import('users', "name,login\nZeynep,zeynep\n").ok?
   end
 

@@ -1,0 +1,31 @@
+%section.mx-auto.max-w-sm
+  %p.mb-2= link_to t("notification_settings.back"), notification_settings_path, class: "text-sm"
+  %h1.mb-4= @user.name
+
+  .card.mb-4
+    %h2= t("notifications.show.devices")
+    - if @devices.empty?
+      %p.text-muted= t("notifications.show.no_devices")
+    - @devices.each do |device|
+      .flex.flex-wrap.items-center.justify-between.gap-2.mt-3
+        %span.text-sm
+          = device_label(device.user_agent)
+          %br
+          %span.text-muted= t("notifications.show.added", date: fmt_date(device.created_at))
+          %br
+          %span.text-muted= t("notification_settings.index.last_used", time: device.last_used_at ? fmt_time(device.last_used_at) : t("notification_settings.index.never"))
+        = button_to t("notifications.show.remove"), device_notification_setting_path(@user, device_id: device.id), method: :delete,
+          class: "btn btn-danger btn-sm", form: { data: { turbo_confirm: t("notifications.show.confirm_remove") } }
+    - if @devices.any?
+      = button_to t("notification_settings.send_test"), send_test_notification_setting_path(@user), class: "btn btn-secondary mt-4"
+
+  = form_with url: notification_setting_path(@user), method: :patch, class: "card" do |f|
+    %h2= t("notifications.show.kinds")
+    - NotificationPreference::KINDS.each do |kind|
+      %label.flex.items-start.gap-2.mt-3
+        = check_box_tag "kinds[]", kind, @preferences.fetch(kind, true), id: "kind_#{kind}"
+        %span
+          %b= t("notifications.show.kind.#{kind}.name")
+          %br
+          %span.text-sm.text-muted= t("notifications.show.kind.#{kind}.hint")
+    = f.submit t("common.save"), class: "btn mt-4"

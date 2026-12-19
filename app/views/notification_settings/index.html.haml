@@ -1,0 +1,20 @@
+%h1.mb-1= t(".title")
+%p.text-muted.mb-4= t(".hint", devices: @users.sum { |u| u.push_subscriptions.size }, members: @users.count { |u| u.push_subscriptions.any? })
+
+.card
+  - @users.each do |user|
+    - devices = user.push_subscriptions
+    - off = NotificationPreference::KINDS.count { |kind| user.notification_preferences.any? { |p| p.kind == kind && !p.enabled } }
+    .flex.flex-wrap.items-center.justify-between.gap-2.py-2
+      %div
+        = link_to user.name, notification_setting_path(user), class: "font-semibold"
+        %br
+        %span.text-sm.text-muted
+          - if devices.empty?
+            = t(".no_devices")
+          - else
+            = t(".device_count", count: devices.size)
+            = " · "
+            = t(".last_used", time: devices.filter_map(&:last_used_at).max ? fmt_time(devices.filter_map(&:last_used_at).max) : t(".never"))
+      - if devices.any?
+        %span.chip{class: off.zero? ? "chip-published" : "chip-type"}= off.zero? ? t(".all_on") : t(".some_off", count: off)

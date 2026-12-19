@@ -43,6 +43,12 @@ Rails.application.routes.draw do
     post :send_test
   end
   resources :push_subscriptions, only: %i[create destroy]
+  resources :notification_settings, only: %i[index show update] do
+    member do
+      post :send_test
+      delete 'devices/:device_id', action: :destroy_device, as: :device
+    end
+  end
   resources :broadcasts, only: %i[index new create] do
     patch :cancel, on: :member
   end

@@ -37,6 +37,7 @@ tr:
     more: Daha fazla
     sign_out: Çıkış
     broadcast: Bildirim gönder
+    devices: Cihazlar
     notifications: Bildirimler
   roles:
     root: Root
@@ -121,6 +122,23 @@ tr:
       scheduled_hint: Boş bırakırsanız hemen gönderilir. Zamanlanmış bildirimler geçmişten iptal edilebilir.
       send: Gönder
       confirm: Bu bildirim gönderilsin veya zamanlansın mı?
+  notification_settings:
+    back: "‹ Tüm cihazlar"
+    saved: Bildirim ayarları kaydedildi.
+    send_test: Deneme bildirimi gönder
+    index:
+      title: Cihazlar ve bildirimler
+      hint: "%{members} üyeden %{devices} cihaz. Cihazlarını görmek ve ayarlarını değiştirmek için bir üyeye tıklayın."
+      no_devices: Kayıtlı cihaz yok
+      device_count:
+        one: 1 cihaz
+        other: "%{count} cihaz"
+      last_used: "Son bildirim: %{time}"
+      never: hiç
+      all_on: Hepsi açık
+      some_off:
+        one: 1 ayar kapalı
+        other: "%{count} ayar kapalı"
   notifications:
     saved: Bildirim ayarları kaydedildi.
     too_many: Çok fazla deneme. Bir dakika bekleyin.
