@@ -129,7 +129,8 @@ tr:
     back: "‹ Tüm cihazlar"
     saved: Bildirim ayarları kaydedildi.
     send_test: Bildirim gönder
-    send_hint: Üyenin tüm cihazlarına, ayarlarına bakılmadan gider. Boş bırakılan alan için deneme metni kullanılır.
+    send_hint: Yukarıda işaretli cihazlara, ayarlarına bakılmadan gider. Boş bırakılan alan için deneme metni kullanılır.
+    pick_device: En az bir cihaz işaretleyin.
     message_title: Başlık
     message_body: Mesaj
     send: Gönder

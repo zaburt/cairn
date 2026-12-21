@@ -26,7 +26,10 @@ class NotificationSettingsController < ApplicationController
 
     title = params[:title].to_s.strip.first(Broadcast::MAX_TITLE).presence || t('notifications.test_title')
     body = params[:body].to_s.strip.first(Broadcast::MAX_BODY).presence || t('notifications.test_body')
-    sent = PushNotifier.deliver(@user, kind: 'test', force: true, url: notifications_path, title: title, body: body)
+    devices = @user.push_subscriptions.where(id: Array(params[:device_ids]))
+    return redirect_to notification_setting_path(@user), alert: t('notification_settings.pick_device') if devices.empty?
+
+    sent = devices.count { |device| PushNotifier.deliver_to_device(device, title: title, body: body, url: notifications_path) }
     redirect_to notification_setting_path(@user), notice: t('notifications.test_sent', count: sent)
   end
 

@@ -8,12 +8,17 @@
       %p.text-muted= t("notifications.show.no_devices")
     - @devices.each do |device|
       .flex.flex-wrap.items-center.justify-between.gap-2.mt-3
-        %div= render "device", device: device
+        %label.flex.items-start.gap-2
+          - if @devices.size > 1
+            = check_box_tag "device_ids[]", device.id, true, id: "device_#{device.id}", form: "send-form"
+          - else
+            = hidden_field_tag "device_ids[]", device.id, form: "send-form"
+          %div= render "device", device: device
         = button_to t("notifications.show.remove"), device_notification_setting_path(@user, device_id: device.id), method: :delete,
           class: "btn btn-danger btn-sm", form: { data: { turbo_confirm: t("notifications.show.confirm_remove") } }
 
   - if @devices.any?
-    = form_with url: send_test_notification_setting_path(@user), class: "card mb-4" do |f|
+    = form_with url: send_test_notification_setting_path(@user), id: "send-form", class: "card mb-4" do |f|
       %h2= t("notification_settings.send_test")
       %p.text-sm.text-muted= t("notification_settings.send_hint")
       = f.label :title, t("notification_settings.message_title"), class: "field mt-3"

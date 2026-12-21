@@ -43,13 +43,32 @@ class NotificationSettingsControllerTest < ActionDispatch::IntegrationTest
     assert NotificationPreference.enabled?(member, 'event_published')
     assert_not NotificationPreference.enabled?(member, 'dues_reminder')
     with_fake_push do |sent|
-      post send_test_notification_setting_path(member)
+      post send_test_notification_setting_path(member), params: { device_ids: [ device.id ] }
       assert_equal 1, sent.size
-      post send_test_notification_setting_path(member), params: { title: 'Hello', body: 'Bus leaves at 8' }
+      post send_test_notification_setting_path(member), params: { device_ids: [ device.id ], title: 'Hello', body: 'Bus leaves at 8' }
       assert_equal({ 'title' => 'Hello', 'body' => 'Bus leaves at 8' }, sent.last[:message].slice('title', 'body'))
     end
     delete device_notification_setting_path(member, device_id: device.id)
     assert_not PushSubscription.exists?(device.id)
+  end
+
+  test 'root sends only to the ticked devices' do
+    sign_in_as users(:root)
+    member = users(:member)
+    first = add_device(member, 'phone')
+    second = add_device(member, 'tablet')
+    with_fake_push do |sent|
+      post send_test_notification_setting_path(member), params: { device_ids: [ second.id ], title: 'Hi' }
+      assert_equal([ second.endpoint ], sent.map { |s| s[:endpoint] })
+      post send_test_notification_setting_path(member), params: { device_ids: [ first.id, second.id ] }
+      assert_equal 3, sent.size
+      post send_test_notification_setting_path(member)
+      assert_equal 3, sent.size
+      assert_equal I18n.t('notification_settings.pick_device'), flash[:alert]
+      other = add_device(users(:other_member))
+      post send_test_notification_setting_path(member), params: { device_ids: [ other.id ] }
+      assert_equal 3, sent.size
+    end
   end
 
   test 'a device of another member cannot be removed through the wrong member' do

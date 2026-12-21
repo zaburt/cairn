@@ -127,7 +127,8 @@ en:
     back: "‹ All devices"
     saved: Notification settings saved.
     send_test: Send a notification
-    send_hint: Goes to all of this member's devices, whatever their switches say. Leave a field empty to use the test text.
+    send_hint: Goes to the devices ticked above, whatever their switches say. Leave a field empty to use the test text.
+    pick_device: Tick at least one device.
     message_title: Title
     message_body: Message
     send: Send
