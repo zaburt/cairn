@@ -143,7 +143,7 @@ module ApplicationHelper
     parts.to_sentence
   end
 
-  # "0.1.0 (a1b2c3d4, 2026-12-19)": the VERSION file plus the build's git revision and commit date when known.
+  # "0.5.0 (a1b2c3d4, 2026-12-19)": the VERSION file plus the build's git revision and commit date when known.
   def app_version
     version = Rails.application.config.x.version
     return version[:number] unless version[:revision]
